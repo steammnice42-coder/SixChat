@@ -1,4 +1,4 @@
-[Sixchat_2.2.2.html](https://github.com/user-attachments/files/36128028/Sixchat_2.2.2.html)
+[SixChat_2.2.3.html](https://github.com/user-attachments/files/36129342/SixChat_2.2.3.html)
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +16,7 @@
     * { box-sizing:border-box; margin:0; padding:0; }
     html, body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif; background:var(--bg-app); color:var(--text-main); overflow:hidden; }
     button { font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
-    input, textarea { font-family:inherit; color:var(--text-main); }
+    input, textarea, select { font-family:inherit; color:var(--text-main); }
     ::-webkit-scrollbar { width:6px; height:6px; }
     ::-webkit-scrollbar-track { background:transparent; }
     ::-webkit-scrollbar-thumb { background:#2b364a; border-radius:3px; }
@@ -25,7 +25,7 @@
     .sidebar { width:340px; min-width:300px; background:var(--bg-sidebar); border-right:1px solid var(--border); display:flex; flex-direction:column; height:100%; z-index:2; }
     .my-card { padding:14px 16px; border-bottom:1px solid var(--border); background:linear-gradient(180deg,#171e2c 0%,#131822 100%); }
     .brand-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
-    .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:16px; letter-spacing:-0.02em; flex-shrink:0; }
+    .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:16px; letter-spacing:-0.02em; flex-shrink:0; user-select:none; -webkit-user-select:none; }
     .brand-icon { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,#6366f1,#8b5cf6); display:grid; place-items:center; font-weight:800; font-size:14px; }
     .net-controls { display:flex; align-items:center; gap:5px; flex-wrap:nowrap; }
     .net-pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:4px 8px; border-radius:999px; background:var(--bg-panel); border:1px solid var(--border); color:var(--text-muted); white-space:nowrap; }
@@ -55,6 +55,7 @@
     .btn-accept:hover { background:rgba(34,197,94,0.28); }
     .btn-decline { background:rgba(239,68,68,0.14); color:#f87171; border:1px solid rgba(239,68,68,0.3); border-radius:7px; font-weight:600; }
     .btn-decline:hover { background:rgba(239,68,68,0.25); }
+    .btn-decline:disabled { opacity:0.45; cursor:not-allowed; }
     .sidebar-scroll { flex:1; overflow-y:auto; padding:8px 0 16px; }
     .section-header { display:flex; align-items:center; justify-content:space-between; padding:12px 16px 6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); }
     .badge-count { background:var(--accent); color:#fff; font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px; }
@@ -158,7 +159,8 @@
     .modal-backdrop { position:fixed; inset:0; background:rgba(5,8,14,0.78); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
     .modal-backdrop.open { display:flex; }
     .modal { width:100%; max-width:440px; background:var(--bg-sidebar); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; }
-    .modal-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .modal.modal-wide { max-width:780px; }
+    .modal-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .modal-header h3 { font-size:16px; font-weight:700; }
     .modal-close { width:30px; height:30px; border-radius:8px; display:grid; place-items:center; color:var(--text-muted); font-size:18px; }
     .modal-close:hover { background:var(--bg-hover); color:#fff; }
@@ -199,6 +201,33 @@
     @keyframes slideIn { from{transform:translateY(-8px);opacity:0;} to{transform:translateY(0);opacity:1;} }
     .err-banner { background:rgba(239,68,68,0.18); border-bottom:1px solid rgba(239,68,68,0.45); color:#fecaca; font-size:12px; padding:10px 14px; display:none; line-height:1.45; }
     .err-banner.show { display:block; }
+
+    /* Developer Console */
+    .dev-stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .dev-stat-box { background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+    .dev-stat-label { font-size:10.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:3px; }
+    .dev-stat-val { font-size:18px; font-weight:700; color:var(--text-main); }
+    .dev-controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .dev-controls input { flex:1; min-width:170px; background:var(--bg-input); border:1px solid var(--border); border-radius:9px; padding:8px 11px; font-size:13px; outline:none; }
+    .dev-controls input:focus { border-color:var(--accent); }
+    .dev-controls select { background:var(--bg-input); border:1px solid var(--border); border-radius:9px; padding:8px 10px; font-size:12.5px; outline:none; }
+    .dev-section-hdr { display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); padding:6px 2px 4px; border-bottom:1px solid var(--border); }
+    .dev-list { display:flex; flex-direction:column; gap:8px; }
+    .dev-user-card { background:var(--bg-panel); border:1px solid var(--border); border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
+    .dev-user-top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .dev-user-id-group { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .dev-num { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:16px; font-weight:700; color:#fff; }
+    .dev-pill { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
+    .dev-pill.known { background:rgba(99,102,241,0.2); color:#c7d2fe; border:1px solid rgba(99,102,241,0.4); }
+    .dev-pill.undef { background:rgba(245,158,11,0.16); color:#fcd34d; border:1px solid rgba(245,158,11,0.35); }
+    .dev-pill.unknown { background:rgba(139,152,176,0.15); color:var(--text-muted); border:1px solid var(--border); }
+    .dev-pill.online { background:rgba(34,197,94,0.16); color:#4ade80; border:1px solid rgba(34,197,94,0.35); }
+    .dev-pill.inactive { background:rgba(239,68,68,0.14); color:#fca5a5; border:1px solid rgba(239,68,68,0.3); }
+    .dev-user-meta { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; font-size:12px; color:var(--text-muted); }
+    .dev-user-meta strong { color:var(--text-main); font-weight:600; }
+    .dev-added-box { font-size:12px; color:var(--text-muted); background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:7px 10px; line-height:1.45; word-break:break-word; }
+    .dev-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+
     @media (max-width:768px) {
       .sidebar { width:100%; min-width:0; }
       .main { display:none; width:100%; }
@@ -206,6 +235,8 @@
       .app.chat-open .main { display:flex; }
       .back-btn { display:inline-flex; }
       .msg-row { max-width:86%; }
+      .dev-stats-row { grid-template-columns:1fr 1fr; }
+      .dev-user-meta { grid-template-columns:1fr; }
     }
   </style>
 </head>
@@ -220,7 +251,7 @@
       <div class="err-banner" id="jsErrorBanner"></div>
       <div class="my-card">
         <div class="brand-row">
-          <div class="brand">
+          <div class="brand" id="brandLogo">
             <div class="brand-icon">6</div>
             <span>SixChat</span>
           </div>
@@ -538,7 +569,7 @@
         <div class="id-preview-row">
           <div>
             <div class="device-id-label">App Version</div>
-            <div style="font-weight:700; font-size:15px;" id="settingsVersionDisplay">v2.2.2</div>
+            <div style="font-weight:700; font-size:15px;" id="settingsVersionDisplay">v2.2.3</div>
           </div>
           <button class="btn-secondary btn-sm" id="manualCheckUpdateBtn" type="button">Check for Updates</button>
         </div>
@@ -576,12 +607,74 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="devConsoleModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h3>Developer Console</h3>
+          <span class="tag-pill tag-host">#990036</span>
+        </div>
+        <button class="modal-close" id="devCloseXBtn" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="dev-stats-row">
+          <div class="dev-stat-box">
+            <div class="dev-stat-label">Total Accounts</div>
+            <div class="dev-stat-val" id="devStatTotal">0</div>
+          </div>
+          <div class="dev-stat-box">
+            <div class="dev-stat-label">Known Users</div>
+            <div class="dev-stat-val" id="devStatKnown">0</div>
+          </div>
+          <div class="dev-stat-box">
+            <div class="dev-stat-label">Unknown Users</div>
+            <div class="dev-stat-val" id="devStatUnknown">0</div>
+          </div>
+          <div class="dev-stat-box">
+            <div class="dev-stat-label">Online Now</div>
+            <div class="dev-stat-val" id="devStatOnline">0</div>
+          </div>
+        </div>
+
+        <div class="dev-controls">
+          <input type="text" id="devSearchInput" placeholder="Filter by number, User value, or added contact..." />
+          <select id="devSortSelect">
+            <option value="lastSeenAsc">Last Online: Oldest First (Inactive)</option>
+            <option value="lastSeenDesc">Last Online: Newest First</option>
+            <option value="createdAsc">Created: Oldest First</option>
+            <option value="createdDesc">Created: Newest First</option>
+            <option value="idAsc">Number: Ascending</option>
+          </select>
+          <button class="btn-secondary btn-sm" id="devRefreshBtn" type="button">Refresh</button>
+        </div>
+
+        <div id="devStatusMsg" class="hint"></div>
+
+        <div class="dev-section-hdr">
+          <span>Known Users</span>
+          <span class="badge-count" id="devKnownBadge">0</span>
+        </div>
+        <div class="dev-list" id="devKnownList"></div>
+
+        <div class="dev-section-hdr" style="margin-top:6px;">
+          <span>Unknown Users</span>
+          <span class="badge-count" id="devUnknownBadge">0</span>
+        </div>
+        <div class="dev-list" id="devUnknownList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="devCloseBtn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       var jsBanner = document.getElementById('jsBlockedBanner');
       if (jsBanner) jsBanner.classList.remove('show');
 
-      var APP_VERSION = '2.2.2';
+      var APP_VERSION = '2.2.3';
+      var DEV_PROFILE_ID = '990036';
       var DB_URL = 'https://sixchat-46a6a-default-rtdb.firebaseio.com';
       var AUTH_KEY = 'sixchat_https_auth_v1';
       var STATE_PREFIX = 'sixchat_https_state_v1_';
@@ -690,8 +783,14 @@
       var pollTimer = null, heartbeatTimer = null, versionTimer = null, profileSyncTimer = null, muteUiTimer = null;
       var isPolling = false, isAppLocked = false, pendingImageDataUrl = null, replyingTo = null;
       var latestUpdateConfig = null, softUpdateDismissed = false;
-      var spamTracker = {}; // spamTracker[chatKey][senderId] = { items: [{id, ts}], mutedUntil: 0 }
+      var spamTracker = {};
       var soundEnabled = safeGet(SOUND_KEY) === '1';
+
+      // Developer Console (purely in-memory so refresh/new session keeps it hidden)
+      var devLogoClicks = 0;
+      var devLogoClickTimer = null;
+      var devUsersCache = [];
+      var devConfirmDeleteId = null;
 
       async function fbRequest(path, method, body) {
         var opts = { method: method || 'GET', cache: 'no-store' };
@@ -720,6 +819,7 @@
       function lockAppForUpdate(cfg) {
         isAppLocked = true;
         latestUpdateConfig = cfg;
+        closeDevConsole();
         clearInterval(pollTimer); clearInterval(heartbeatTimer); clearInterval(versionTimer); clearTimeout(profileSyncTimer);
         var targetVer = cfg.latestVersion || cfg.minVersion || 'newer';
         document.getElementById('updateLockMsg').textContent = 'You are using SixChat v' + APP_VERSION + ', which is outdated and disabled. Please download v' + String(targetVer).replace(/^v/i, '') + ' to continue.';
@@ -847,6 +947,24 @@
       }
 
       function formatTime(ts) { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+      function formatFullDateTime(ts) {
+        if (typeof ts !== 'number' || !isFinite(ts) || ts <= 0) return 'Unknown';
+        return new Date(ts).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+      function formatRelativeAge(ts) {
+        if (typeof ts !== 'number' || !isFinite(ts) || ts <= 0) return 'Never';
+        var diff = Math.max(0, Date.now() - ts);
+        if (diff < 35000) return 'Online now';
+        var sec = Math.floor(diff / 1000);
+        if (sec < 60) return sec + 's ago';
+        var min = Math.floor(sec / 60);
+        if (min < 60) return min + 'm ago';
+        var hr = Math.floor(min / 60);
+        if (hr < 24) return hr + 'h ago';
+        var day = Math.floor(hr / 24);
+        return day + 'd ago';
+      }
+
       function showToast(text) {
         var stack = document.getElementById('toastStack'), el = document.createElement('div');
         el.className = 'toast'; el.textContent = text; stack.appendChild(el);
@@ -1216,6 +1334,269 @@
         }
       }
 
+      /* ---------------- Developer Console ---------------- */
+      function closeDevConsole() {
+        devLogoClicks = 0;
+        clearTimeout(devLogoClickTimer);
+        devConfirmDeleteId = null;
+        devUsersCache = [];
+        document.getElementById('devConsoleModal').classList.remove('open');
+        document.getElementById('devKnownList').innerHTML = '';
+        document.getElementById('devUnknownList').innerHTML = '';
+        document.getElementById('devSearchInput').value = '';
+      }
+
+      async function openDevConsole() {
+        if (state.myId !== DEV_PROFILE_ID || isAppLocked) return;
+        devConfirmDeleteId = null;
+        document.getElementById('devSearchInput').value = '';
+        openModal('devConsoleModal');
+        await loadDevConsoleData();
+      }
+
+      async function loadDevConsoleData() {
+        if (state.myId !== DEV_PROFILE_ID) { closeDevConsole(); return; }
+        var statusEl = document.getElementById('devStatusMsg');
+        var refreshBtn = document.getElementById('devRefreshBtn');
+        statusEl.textContent = 'Loading Firebase users and profiles...';
+        refreshBtn.disabled = true;
+        try {
+          var results = await Promise.all([
+            fbRequest('/users.json', 'GET'),
+            fbRequest('/profiles.json', 'GET').catch(function () { return {}; })
+          ]);
+          var usersObj = results[0] || {};
+          var profilesObj = results[1] || {};
+          var list = [];
+          Object.keys(usersObj).forEach(function (id) {
+            var u = usersObj[id];
+            if (!u || typeof u !== 'object') return;
+            var rawUserVal = Object.prototype.hasOwnProperty.call(u, 'User') ? u.User : undefined;
+            var trimmed = (rawUserVal === undefined || rawUserVal === null) ? '' : String(rawUserVal).trim();
+            var isUnknown = (trimmed === '' || trimmed.toLowerCase() === 'empty');
+            var profile = (profilesObj && profilesObj[id] && typeof profilesObj[id] === 'object') ? profilesObj[id] : null;
+            var friendsMap = (profile && profile.friends && typeof profile.friends === 'object') ? profile.friends : {};
+            var addedList = Object.keys(friendsMap).map(function (fId) {
+              var f = friendsMap[fId];
+              var nick = (f && f.nickname && String(f.nickname).trim()) ? String(f.nickname).trim() : '';
+              return { id: fId, nickname: nick };
+            });
+            list.push({
+              id: id,
+              userValue: isUnknown ? (trimmed || 'Empty') : trimmed,
+              isUnknown: isUnknown,
+              createdAt: typeof u.createdAt === 'number' ? u.createdAt : 0,
+              lastSeen: typeof u.lastSeen === 'number' ? u.lastSeen : 0,
+              appVersion: u.appVersion ? String(u.appVersion) : null,
+              added: addedList
+            });
+          });
+          devUsersCache = list;
+          statusEl.textContent = 'Last synced at ' + new Date().toLocaleTimeString() + ' • ' + list.length + ' account(s) found.';
+          renderDevConsole();
+        } catch (e) {
+          statusEl.textContent = 'Failed to load users: ' + (e.message || e);
+        } finally {
+          refreshBtn.disabled = false;
+        }
+      }
+
+      async function deleteAccountFromDev(targetId) {
+        if (state.myId !== DEV_PROFILE_ID || targetId === state.myId) return;
+        var statusEl = document.getElementById('devStatusMsg');
+        statusEl.textContent = 'Deleting account #' + targetId + '...';
+        try {
+          await Promise.all([
+            fbRequest('/users/' + targetId + '.json', 'DELETE'),
+            fbRequest('/profiles/' + targetId + '.json', 'DELETE').catch(function () {}),
+            fbRequest('/inboxes/' + targetId + '.json', 'DELETE').catch(function () {}),
+            fbRequest('/typing/' + targetId + '.json', 'DELETE').catch(function () {})
+          ]);
+          devUsersCache = devUsersCache.filter(function (u) { return u.id !== targetId; });
+          devConfirmDeleteId = null;
+          renderDevConsole();
+          statusEl.textContent = 'Deleted account #' + targetId + '. That number can now be claimed again.';
+          showToast('Deleted account #' + targetId);
+        } catch (e) {
+          statusEl.textContent = 'Error deleting #' + targetId + ': ' + (e.message || e);
+          showToast('Delete failed');
+        }
+      }
+
+      function renderDevConsole() {
+        if (state.myId !== DEV_PROFILE_ID) { closeDevConsole(); return; }
+        var query = document.getElementById('devSearchInput').value.trim().toLowerCase();
+        var sortMode = document.getElementById('devSortSelect').value;
+        var now = Date.now();
+
+        var totalOnline = 0, totalKnown = 0, totalUnknown = 0;
+        devUsersCache.forEach(function (u) {
+          if (u.lastSeen && (now - u.lastSeen) < 35000) totalOnline++;
+          if (u.isUnknown) totalUnknown++; else totalKnown++;
+        });
+        document.getElementById('devStatTotal').textContent = String(devUsersCache.length);
+        document.getElementById('devStatKnown').textContent = String(totalKnown);
+        document.getElementById('devStatUnknown').textContent = String(totalUnknown);
+        document.getElementById('devStatOnline').textContent = String(totalOnline);
+
+        var filtered = devUsersCache.filter(function (u) {
+          if (!query) return true;
+          if (u.id.toLowerCase().indexOf(query) !== -1) return true;
+          if (u.userValue.toLowerCase().indexOf(query) !== -1) return true;
+          return u.added.some(function (a) {
+            return a.id.toLowerCase().indexOf(query) !== -1 || a.nickname.toLowerCase().indexOf(query) !== -1;
+          });
+        });
+
+        filtered.sort(function (a, b) {
+          if (sortMode === 'lastSeenAsc') return (a.lastSeen || 0) - (b.lastSeen || 0);
+          if (sortMode === 'lastSeenDesc') return (b.lastSeen || 0) - (a.lastSeen || 0);
+          if (sortMode === 'createdAsc') return (a.createdAt || 0) - (b.createdAt || 0);
+          if (sortMode === 'createdDesc') return (b.createdAt || 0) - (a.createdAt || 0);
+          return a.id.localeCompare(b.id);
+        });
+
+        var known = filtered.filter(function (u) { return !u.isUnknown; });
+        var unknown = filtered.filter(function (u) { return u.isUnknown; });
+
+        document.getElementById('devKnownBadge').textContent = String(known.length);
+        document.getElementById('devUnknownBadge').textContent = String(unknown.length);
+
+        renderDevUserSection(document.getElementById('devKnownList'), known, 'No known users match.');
+        renderDevUserSection(document.getElementById('devUnknownList'), unknown, 'No unknown users match.');
+      }
+
+      function renderDevUserSection(container, users, emptyText) {
+        container.innerHTML = '';
+        if (!users.length) {
+          var empty = document.createElement('div');
+          empty.className = 'hint';
+          empty.style.padding = '6px 2px';
+          empty.textContent = emptyText;
+          container.appendChild(empty);
+          return;
+        }
+        var now = Date.now();
+        users.forEach(function (u) {
+          var card = document.createElement('div');
+          card.className = 'dev-user-card';
+
+          var top = document.createElement('div');
+          top.className = 'dev-user-top';
+
+          var idGroup = document.createElement('div');
+          idGroup.className = 'dev-user-id-group';
+
+          var numSpan = document.createElement('span');
+          numSpan.className = 'dev-num';
+          numSpan.textContent = '#' + u.id;
+          idGroup.appendChild(numSpan);
+
+          var userPill = document.createElement('span');
+          if (u.isUnknown) {
+            userPill.className = 'dev-pill unknown';
+            userPill.textContent = 'User: ' + u.userValue;
+          } else if (u.userValue === 'Undefined') {
+            userPill.className = 'dev-pill undef';
+            userPill.textContent = 'User: Undefined';
+          } else {
+            userPill.className = 'dev-pill known';
+            userPill.textContent = 'User: ' + u.userValue;
+          }
+          idGroup.appendChild(userPill);
+
+          var isOnline = u.lastSeen && (now - u.lastSeen) < 35000;
+          var isInactive7d = !u.lastSeen || (now - u.lastSeen) > (7 * 24 * 60 * 60 * 1000);
+          var statusPill = document.createElement('span');
+          if (isOnline) {
+            statusPill.className = 'dev-pill online';
+            statusPill.textContent = 'Online';
+          } else if (isInactive7d) {
+            statusPill.className = 'dev-pill inactive';
+            statusPill.textContent = 'Inactive (' + formatRelativeAge(u.lastSeen) + ')';
+          } else {
+            statusPill.className = 'dev-pill unknown';
+            statusPill.textContent = formatRelativeAge(u.lastSeen);
+          }
+          idGroup.appendChild(statusPill);
+
+          if (u.id === state.myId) {
+            var selfTag = document.createElement('span');
+            selfTag.className = 'tag-pill tag-host';
+            selfTag.textContent = 'You';
+            idGroup.appendChild(selfTag);
+          }
+
+          var actions = document.createElement('div');
+          actions.className = 'dev-actions';
+          if (u.id === state.myId) {
+            var protectedBtn = document.createElement('button');
+            protectedBtn.className = 'btn-secondary btn-sm';
+            protectedBtn.type = 'button';
+            protectedBtn.disabled = true;
+            protectedBtn.textContent = 'Current Dev';
+            actions.appendChild(protectedBtn);
+          } else if (devConfirmDeleteId === u.id) {
+            var confirmBtn = document.createElement('button');
+            confirmBtn.className = 'btn-decline btn-sm';
+            confirmBtn.type = 'button';
+            confirmBtn.textContent = 'Confirm Delete';
+            confirmBtn.onclick = function () { deleteAccountFromDev(u.id); };
+
+            var cancelBtn = document.createElement('button');
+            cancelBtn.className = 'btn-secondary btn-sm';
+            cancelBtn.type = 'button';
+            cancelBtn.textContent = 'Cancel';
+            cancelBtn.onclick = function () { devConfirmDeleteId = null; renderDevConsole(); };
+
+            actions.append(confirmBtn, cancelBtn);
+          } else {
+            var delBtn = document.createElement('button');
+            delBtn.className = 'btn-decline btn-sm';
+            delBtn.type = 'button';
+            delBtn.textContent = 'Delete';
+            delBtn.onclick = function () { devConfirmDeleteId = u.id; renderDevConsole(); };
+            actions.appendChild(delBtn);
+          }
+
+          top.append(idGroup, actions);
+
+          var meta = document.createElement('div');
+          meta.className = 'dev-user-meta';
+
+          var createdDiv = document.createElement('div');
+          var createdLbl = document.createElement('strong');
+          createdLbl.textContent = 'Created: ';
+          createdDiv.append(createdLbl, document.createTextNode(formatFullDateTime(u.createdAt)));
+
+          var lastDiv = document.createElement('div');
+          var lastLbl = document.createElement('strong');
+          lastLbl.textContent = 'Last Online: ';
+          lastDiv.append(lastLbl, document.createTextNode(formatFullDateTime(u.lastSeen) + (u.lastSeen ? ' (' + formatRelativeAge(u.lastSeen) + ')' : '')));
+
+          meta.append(createdDiv, lastDiv);
+
+          var addedBox = document.createElement('div');
+          addedBox.className = 'dev-added-box';
+          var addedLbl = document.createElement('strong');
+          addedLbl.style.color = 'var(--text-main)';
+          addedLbl.textContent = 'Added Contacts (' + u.added.length + '): ';
+          addedBox.appendChild(addedLbl);
+          if (u.added.length === 0) {
+            addedBox.appendChild(document.createTextNode('None'));
+          } else {
+            var formattedAdded = u.added.map(function (a) {
+              return a.nickname ? ('#' + a.id + ' (' + a.nickname + ')') : ('#' + a.id);
+            }).join(', ');
+            addedBox.appendChild(document.createTextNode(formattedAdded));
+          }
+
+          card.append(top, meta, addedBox);
+          container.appendChild(card);
+        });
+      }
+      /* -------------- End Developer Console -------------- */
+
       function showAuthModal() {
         document.getElementById('newIdPreview').textContent = candidateId;
         document.getElementById('authModal').classList.add('open');
@@ -1224,6 +1605,7 @@
 
       async function enterSession(id, pinHash, loaded) {
         if (isAppLocked) return;
+        closeDevConsole();
         state = {
           myId: id,
           myPfp: (loaded && isValidPfp(loaded.myPfp)) ? loaded.myPfp : null,
@@ -1272,6 +1654,7 @@
           var pinHash = sha256(candidateId + ':' + pin);
           await fbRequest('/users/' + candidateId + '.json', 'PUT', {
             pinHash: pinHash,
+            User: 'Undefined',
             createdAt: Date.now(),
             lastSeen: Date.now(),
             appVersion: APP_VERSION
@@ -1315,6 +1698,7 @@
       }
 
       function logoutSession() {
+        closeDevConsole();
         clearInterval(pollTimer); clearInterval(heartbeatTimer); clearInterval(muteUiTimer); muteUiTimer = null;
         safeDel(AUTH_KEY); activeChatKey = null; clearPendingImage(); clearReplyingTo();
         state.myId = null; state.myPfp = null; state.unread = {};
@@ -1752,7 +2136,6 @@
         if (replyPayload) msgObj.replyTo = replyPayload;
         addChatMessage(activeChatKey, msgObj);
 
-        // Check spam immediately on send
         var spamRes = recordMessageAndCheckSpam(activeChatKey, state.myId, msgId, ts);
         if (spamRes.triggered) {
           updateMuteComposerState();
@@ -2400,8 +2783,34 @@
         document.querySelectorAll('[data-close]').forEach(function (btn) { btn.onclick = function () { closeModal(btn.getAttribute('data-close')); }; });
         document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
           if (bd.id === 'authModal') return;
-          bd.addEventListener('click', function (e) { if (e.target === bd) bd.classList.remove('open'); });
+          bd.addEventListener('click', function (e) {
+            if (e.target === bd) {
+              if (bd.id === 'devConsoleModal') closeDevConsole();
+              else bd.classList.remove('open');
+            }
+          });
         });
+
+        // Hidden Developer Console trigger: 6 clicks on top-left logo when signed in as 990036
+        document.getElementById('brandLogo').addEventListener('click', function () {
+          if (state.myId !== DEV_PROFILE_ID || isAppLocked) {
+            devLogoClicks = 0;
+            return;
+          }
+          devLogoClicks++;
+          clearTimeout(devLogoClickTimer);
+          devLogoClickTimer = setTimeout(function () { devLogoClicks = 0; }, 2500);
+          if (devLogoClicks >= 6) {
+            devLogoClicks = 0;
+            clearTimeout(devLogoClickTimer);
+            openDevConsole();
+          }
+        });
+        document.getElementById('devCloseXBtn').onclick = closeDevConsole;
+        document.getElementById('devCloseBtn').onclick = closeDevConsole;
+        document.getElementById('devRefreshBtn').onclick = loadDevConsoleData;
+        document.getElementById('devSearchInput').addEventListener('input', renderDevConsole);
+        document.getElementById('devSortSelect').addEventListener('change', renderDevConsole);
 
         document.getElementById('recheckUpdateBtn').onclick = function () { checkAppVersion(true); };
         document.getElementById('copyUpdateUrlBtn').onclick = function () {
