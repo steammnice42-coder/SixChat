@@ -1,4 +1,4 @@
-[SixChat_2.2.3.html](https://github.com/user-attachments/files/36129342/SixChat_2.2.3.html)
+[SixChat_2.2.4.html](https://github.com/user-attachments/files/36185946/SixChat_2.2.4.html)
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,13 +15,31 @@
     }
     * { box-sizing:border-box; margin:0; padding:0; }
     html, body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif; background:var(--bg-app); color:var(--text-main); overflow:hidden; }
+    body { display:flex; flex-direction:column; height:100vh; width:100vw; }
     button { font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
     input, textarea, select { font-family:inherit; color:var(--text-main); }
     ::-webkit-scrollbar { width:6px; height:6px; }
     ::-webkit-scrollbar-track { background:transparent; }
     ::-webkit-scrollbar-thumb { background:#2b364a; border-radius:3px; }
     ::-webkit-scrollbar-thumb:hover { background:#3b4963; }
-    .app { display:flex; height:100vh; width:100vw; }
+
+    /* Non-CodeBeautify Viewer Banner */
+    .viewer-banner {
+      display:none; align-items:center; justify-content:space-between; gap:12px;
+      padding:9px 16px; background:linear-gradient(90deg, rgba(245,158,11,0.2), rgba(217,119,6,0.14));
+      border-bottom:1px solid rgba(245,158,11,0.45); color:#fef3c7; font-size:13px; flex-shrink:0; z-index:40;
+    }
+    .viewer-banner.show { display:flex; }
+    .viewer-banner-left { display:flex; align-items:center; gap:9px; min-width:0; line-height:1.35; }
+    .viewer-banner-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .btn-amber {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px;
+      padding:6px 11px; border-radius:8px; font-size:12px; font-weight:700;
+      background:#f59e0b; color:#111827; transition:background 0.15s;
+    }
+    .btn-amber:hover { background:#fbbf24; }
+
+    .app { display:flex; flex:1; min-height:0; width:100%; }
     .sidebar { width:340px; min-width:300px; background:var(--bg-sidebar); border-right:1px solid var(--border); display:flex; flex-direction:column; height:100%; z-index:2; }
     .my-card { padding:14px 16px; border-bottom:1px solid var(--border); background:linear-gradient(180deg,#171e2c 0%,#131822 100%); }
     .brand-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
@@ -158,8 +176,10 @@
     .send-btn:disabled { opacity:0.5; cursor:not-allowed; }
     .modal-backdrop { position:fixed; inset:0; background:rgba(5,8,14,0.78); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
     .modal-backdrop.open { display:flex; }
+    .modal-backdrop.viewer-modal-layer { z-index:65; }
     .modal { width:100%; max-width:440px; background:var(--bg-sidebar); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; }
     .modal.modal-wide { max-width:780px; }
+    .modal.modal-tutorial { max-width:560px; }
     .modal-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .modal-header h3 { font-size:16px; font-weight:700; }
     .modal-close { width:30px; height:30px; border-radius:8px; display:grid; place-items:center; color:var(--text-muted); font-size:18px; }
@@ -202,6 +222,36 @@
     .err-banner { background:rgba(239,68,68,0.18); border-bottom:1px solid rgba(239,68,68,0.45); color:#fecaca; font-size:12px; padding:10px 14px; display:none; line-height:1.45; }
     .err-banner.show { display:block; }
 
+    /* Viewer Tutorial Modal */
+    .tutorial-steps-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .tutorial-step-pill {
+      padding:6px 8px; border-radius:8px; background:var(--bg-input); border:1px solid var(--border);
+      font-size:11.5px; font-weight:700; color:var(--text-dim); text-align:center;
+    }
+    .tutorial-step-pill.active { background:rgba(99,102,241,0.2); border-color:rgba(99,102,241,0.55); color:#e0e7ff; }
+    .tutorial-step-pill.done { background:rgba(34,197,94,0.12); border-color:rgba(34,197,94,0.35); color:#86efac; }
+    .tutorial-step-text {
+      background:var(--bg-panel); border:1px solid var(--border); border-radius:12px;
+      padding:14px 16px; font-size:14px; line-height:1.55; color:var(--text-main);
+    }
+    .tutorial-link-box {
+      display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+      background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px 12px;
+    }
+    .tutorial-link-url { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; color:#93c5fd; word-break:break-all; }
+    .tutorial-img-wrap {
+      background:var(--bg-input); border:1px solid var(--border); border-radius:12px;
+      padding:10px; display:flex; align-items:center; justify-content:center; min-height:150px;
+    }
+    .tutorial-img-wrap img {
+      max-width:100%; max-height:300px; border-radius:8px; object-fit:contain; cursor:zoom-in; display:block;
+    }
+    .tutorial-placeholder {
+      width:100%; min-height:140px; border:2px dashed var(--border); border-radius:10px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+      text-align:center; padding:16px; color:var(--text-muted); font-size:12.5px; line-height:1.45;
+    }
+
     /* Developer Console */
     .dev-stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
     .dev-stat-box { background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
@@ -237,16 +287,29 @@
       .msg-row { max-width:86%; }
       .dev-stats-row { grid-template-columns:1fr 1fr; }
       .dev-user-meta { grid-template-columns:1fr; }
+      .viewer-banner { flex-wrap:wrap; padding:8px 12px; }
     }
   </style>
 </head>
 <body>
   <div class="toast-stack" id="toastStack"></div>
+
+  <div class="viewer-banner" id="viewerBanner">
+    <div class="viewer-banner-left">
+      <span style="font-size:16px; flex-shrink:0;">⚠️</span>
+      <span><strong>Viewer Notice:</strong> You aren't using the recommended HTML viewer (CodeBeautify) for SixChat.</span>
+    </div>
+    <div class="viewer-banner-actions">
+      <button class="btn-amber" id="viewerBannerTutorialBtn" type="button">Open Tutorial</button>
+      <button class="modal-close" id="viewerBannerCloseBtn" type="button" title="Close" aria-label="Close" style="color:#fef3c7;">×</button>
+    </div>
+  </div>
+
   <div class="app" id="appRoot">
     <aside class="sidebar">
       <div class="err-banner show" id="jsBlockedBanner">
         <strong>JavaScript is blocked in this viewer.</strong><br>
-        Open this in an HTML viewer that allows scripts or from an <code>https://</code> site.
+        Open this in an HTML viewer that allows scripts (such as <code>https://codebeautify.org/htmlviewer#</code>) or from an <code>https://</code> site.
       </div>
       <div class="err-banner" id="jsErrorBanner"></div>
       <div class="my-card">
@@ -355,6 +418,66 @@
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- Viewer Close Confirmation Modal -->
+  <div class="modal-backdrop viewer-modal-layer" id="viewerConfirmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Are you sure?</h3>
+        <button class="modal-close" id="viewerConfirmCloseX" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:14px; line-height:1.5; color:var(--text-main);">
+          You currently aren't using the best possible HTML viewer to display SixChat
+        </p>
+        <div class="hint">Click <strong>Next</strong> to view the 4-step guide on opening SixChat in CodeBeautify, or dismiss this notice.</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="viewerConfirmDismissBtn" type="button">Dismiss Banner</button>
+        <button class="btn-primary" id="viewerConfirmNextBtn" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4-Step Viewer Tutorial Modal -->
+  <div class="modal-backdrop viewer-modal-layer" id="viewerTutorialModal">
+    <div class="modal modal-tutorial">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h3>Best HTML Viewer Tutorial</h3>
+          <span class="tag-pill tag-host" id="tutorialStepBadge">Step 1 of 4</span>
+        </div>
+        <button class="modal-close" id="tutorialCloseX" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="tutorial-steps-bar" id="tutorialStepsBar">
+          <div class="tutorial-step-pill active" data-step="1">1. Link</div>
+          <div class="tutorial-step-pill" data-step="2">2. Folder</div>
+          <div class="tutorial-step-pill" data-step="3">3. File</div>
+          <div class="tutorial-step-pill" data-step="4">4. Fullscreen</div>
+        </div>
+
+        <div class="tutorial-step-text" id="tutorialStepText"></div>
+
+        <div class="tutorial-link-box" id="tutorialStep1Extras" style="display:none;">
+          <span class="tutorial-link-url">https://codebeautify.org/htmlviewer#</span>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button class="copy-btn" id="copyCodeBeautifyBtn" type="button">Copy</button>
+            <a class="btn-primary btn-sm" href="https://codebeautify.org/htmlviewer#" target="_blank" rel="noopener noreferrer">Open Link</a>
+          </div>
+        </div>
+
+        <div class="tutorial-img-wrap" id="tutorialImgWrap" style="display:none;"></div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button class="btn-secondary" id="tutorialBackBtn" type="button">Back</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary" id="tutorialCloseBtn" type="button">Close</button>
+          <button class="btn-primary" id="tutorialNextBtn" type="button">Next</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="update-lock" id="updateLockOverlay">
@@ -569,9 +692,12 @@
         <div class="id-preview-row">
           <div>
             <div class="device-id-label">App Version</div>
-            <div style="font-weight:700; font-size:15px;" id="settingsVersionDisplay">v2.2.3</div>
+            <div style="font-weight:700; font-size:15px;" id="settingsVersionDisplay">v2.2.4</div>
           </div>
-          <button class="btn-secondary btn-sm" id="manualCheckUpdateBtn" type="button">Check for Updates</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-secondary btn-sm" id="openTutorialFromSettingsBtn" type="button">Viewer Guide</button>
+            <button class="btn-secondary btn-sm" id="manualCheckUpdateBtn" type="button">Check Updates</button>
+          </div>
         </div>
         <div class="field">
           <label>Profile Picture (PFP)</label>
@@ -673,7 +799,7 @@
       var jsBanner = document.getElementById('jsBlockedBanner');
       if (jsBanner) jsBanner.classList.remove('show');
 
-      var APP_VERSION = '2.2.3';
+      var APP_VERSION = '2.2.4';
       var DEV_PROFILE_ID = '990036';
       var DB_URL = 'https://sixchat-46a6a-default-rtdb.firebaseio.com';
       var AUTH_KEY = 'sixchat_https_auth_v1';
@@ -685,6 +811,29 @@
       var SPAM_MUTE_MS = 10000;
       var EMOJIS = ['😊','😂','❤️','👍','🔥','🎉','🙌','😎','🤔','😭','👀','🚀','💯','✨','🙏','👏','🥳','😴'];
       var SAFE_IMG_REGEX = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+
+      var TUTORIAL_STEPS = [
+        {
+          step: 1,
+          text: 'First, make sure you are at this link, "https://codebeautify.org/htmlviewer#"',
+          imageKey: null
+        },
+        {
+          step: 2,
+          text: 'Now click on this folder button',
+          imageKey: 'step2'
+        },
+        {
+          step: 3,
+          text: 'Now, find this file inside of your downloads, it does not have to be the same version, (Note: If you see "OpenInAnHTMLViewer" ask Owen for the new file, your version does not have the auto update code)',
+          imageKey: 'step3'
+        },
+        {
+          step: 4,
+          text: 'Now once you have imported the file, click this button to open it into a new tab and enter full screen for a better view and out of tab chat notifications',
+          imageKey: 'step4'
+        }
+      ];
 
       function showFatalError(msg) {
         var el = document.getElementById('jsErrorBanner');
@@ -786,6 +935,12 @@
       var spamTracker = {};
       var soundEnabled = safeGet(SOUND_KEY) === '1';
 
+      // Viewer Detection & Tutorial State
+      var viewerBannerDismissed = false;
+      var tutorialCurrentStep = 1;
+      var tutorialImagesCache = {};
+      var tutorialImagesLoaded = false;
+
       // Developer Console (purely in-memory so refresh/new session keeps it hidden)
       var devLogoClicks = 0;
       var devLogoClickTimer = null;
@@ -804,6 +959,144 @@
         return txt ? JSON.parse(txt) : null;
       }
 
+      /* ---------------- CodeBeautify Viewer Detection & Tutorial ---------------- */
+      function isUsingCodeBeautify() {
+        var candidates = [];
+        try { if (window.location && window.location.href) candidates.push(window.location.href); } catch (e) {}
+        try { if (window.location && window.location.origin) candidates.push(window.location.origin); } catch (e) {}
+        try { if (document.referrer) candidates.push(document.referrer); } catch (e) {}
+        try { if (window.top && window.top.location && window.top.location.href) candidates.push(window.top.location.href); } catch (e) {}
+        try { if (window.parent && window.parent.location && window.parent.location.href) candidates.push(window.parent.location.href); } catch (e) {}
+        try {
+          if (window.location && window.location.ancestorOrigins) {
+            for (var i = 0; i < window.location.ancestorOrigins.length; i++) {
+              candidates.push(window.location.ancestorOrigins[i]);
+            }
+          }
+        } catch (e) {}
+        return candidates.some(function (u) {
+          return typeof u === 'string' && u.toLowerCase().indexOf('codebeautify.org') !== -1;
+        });
+      }
+
+      function isValidTutorialImage(u) {
+        if (typeof u !== 'string') return false;
+        var s = u.trim();
+        if (!s) return false;
+        if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s) && s.length < 2500000) {
+          return true;
+        }
+        try {
+          var parsed = new URL(s);
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function fetchTutorialImages(forceRefresh) {
+        if (tutorialImagesLoaded && !forceRefresh) return;
+        try {
+          var data = await fbRequest('/tutorialImages.json', 'GET');
+          if ((!data || typeof data !== 'object') && latestUpdateConfig && typeof latestUpdateConfig.tutorialImages === 'object') {
+            data = latestUpdateConfig.tutorialImages;
+          }
+          if (data && typeof data === 'object') {
+            tutorialImagesCache = {
+              step2: isValidTutorialImage(data.step2) ? data.step2.trim() : null,
+              step3: isValidTutorialImage(data.step3) ? data.step3.trim() : null,
+              step4: isValidTutorialImage(data.step4) ? data.step4.trim() : null
+            };
+          } else {
+            tutorialImagesCache = {};
+          }
+          tutorialImagesLoaded = true;
+          if (document.getElementById('viewerTutorialModal').classList.contains('open')) {
+            renderTutorialStep();
+          }
+        } catch (e) {}
+      }
+
+      function updateViewerBanner() {
+        var banner = document.getElementById('viewerBanner');
+        if (!banner) return;
+        if (!isUsingCodeBeautify() && !viewerBannerDismissed && !isAppLocked) {
+          banner.classList.add('show');
+        } else {
+          banner.classList.remove('show');
+        }
+      }
+
+      function openViewerConfirmModal() {
+        openModal('viewerConfirmModal');
+      }
+
+      function openViewerTutorial(startStep) {
+        tutorialCurrentStep = startStep || 1;
+        openModal('viewerTutorialModal');
+        renderTutorialStep();
+        fetchTutorialImages(true);
+      }
+
+      function renderTutorialStep() {
+        var idx = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, tutorialCurrentStep - 1));
+        var data = TUTORIAL_STEPS[idx];
+        document.getElementById('tutorialStepBadge').textContent = 'Step ' + data.step + ' of ' + TUTORIAL_STEPS.length;
+        document.getElementById('tutorialStepText').textContent = data.text;
+
+        var pills = document.querySelectorAll('#tutorialStepsBar .tutorial-step-pill');
+        pills.forEach(function (p) {
+          var s = parseInt(p.getAttribute('data-step'), 10);
+          p.className = 'tutorial-step-pill' + (s === data.step ? ' active' : (s < data.step ? ' done' : ''));
+        });
+
+        document.getElementById('tutorialStep1Extras').style.display = data.step === 1 ? 'flex' : 'none';
+
+        var imgWrap = document.getElementById('tutorialImgWrap');
+        imgWrap.innerHTML = '';
+        if (!data.imageKey) {
+          imgWrap.style.display = 'none';
+        } else {
+          imgWrap.style.display = 'flex';
+          var imgSrc = tutorialImagesCache[data.imageKey];
+          if (imgSrc && isValidTutorialImage(imgSrc)) {
+            var img = document.createElement('img');
+            img.src = imgSrc;
+            img.alt = 'Tutorial Step ' + data.step;
+            img.title = 'Click to enlarge';
+            img.onclick = function () { openLightbox(imgSrc); };
+            img.onerror = function () {
+              imgWrap.innerHTML = '';
+              imgWrap.appendChild(buildTutorialPlaceholder(data.imageKey, 'Could not load image from Firebase (/tutorialImages/' + data.imageKey + ').'));
+            };
+            imgWrap.appendChild(img);
+          } else {
+            imgWrap.appendChild(buildTutorialPlaceholder(data.imageKey));
+          }
+        }
+
+        var backBtn = document.getElementById('tutorialBackBtn');
+        var nextBtn = document.getElementById('tutorialNextBtn');
+        backBtn.style.visibility = data.step === 1 ? 'hidden' : 'visible';
+        nextBtn.textContent = data.step === TUTORIAL_STEPS.length ? 'Done' : 'Next';
+      }
+
+      function buildTutorialPlaceholder(key, customMsg) {
+        var box = document.createElement('div');
+        box.className = 'tutorial-placeholder';
+        var icon = document.createElement('div');
+        icon.style.fontSize = '24px';
+        icon.textContent = '🖼️';
+        var title = document.createElement('div');
+        title.style.cssText = 'font-weight:700; color:var(--text-main);';
+        title.textContent = 'Screenshot Placeholder (' + key + ')';
+        var sub = document.createElement('div');
+        sub.textContent = customMsg || ('Set "/tutorialImages/' + key + '" in Firebase to display this screenshot.');
+        box.append(icon, title, sub);
+        return box;
+      }
+      /* -------------- End Viewer Detection & Tutorial -------------- */
+
       function triggerBlobDownload(htmlText, versionLabel) {
         var blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
         var url = URL.createObjectURL(blob);
@@ -819,6 +1112,7 @@
       function lockAppForUpdate(cfg) {
         isAppLocked = true;
         latestUpdateConfig = cfg;
+        updateViewerBanner();
         closeDevConsole();
         clearInterval(pollTimer); clearInterval(heartbeatTimer); clearInterval(versionTimer); clearTimeout(profileSyncTimer);
         var targetVer = cfg.latestVersion || cfg.minVersion || 'newer';
@@ -853,6 +1147,7 @@
           if (isAppLocked) {
             isAppLocked = false;
             document.getElementById('updateLockOverlay').classList.remove('open');
+            updateViewerBanner();
           }
           var softBanner = document.getElementById('softUpdateBanner');
           if (!softUpdateDismissed && cfg.latestVersion && compareVersions(APP_VERSION, cfg.latestVersion) < 0 && (cfg.downloadUrl || cfg.htmlCode)) {
@@ -2791,6 +3086,43 @@
           });
         });
 
+        // Viewer Banner, Confirm Modal, & Tutorial Modal
+        document.getElementById('viewerBannerCloseBtn').onclick = openViewerConfirmModal;
+        document.getElementById('viewerBannerTutorialBtn').onclick = function () { openViewerTutorial(1); };
+        document.getElementById('viewerConfirmCloseX').onclick = function () { closeModal('viewerConfirmModal'); };
+        document.getElementById('viewerConfirmDismissBtn').onclick = function () {
+          viewerBannerDismissed = true;
+          closeModal('viewerConfirmModal');
+          updateViewerBanner();
+        };
+        document.getElementById('viewerConfirmNextBtn').onclick = function () {
+          closeModal('viewerConfirmModal');
+          openViewerTutorial(1);
+        };
+        document.getElementById('tutorialCloseX').onclick = function () { closeModal('viewerTutorialModal'); };
+        document.getElementById('tutorialCloseBtn').onclick = function () { closeModal('viewerTutorialModal'); };
+        document.getElementById('tutorialBackBtn').onclick = function () {
+          if (tutorialCurrentStep > 1) {
+            tutorialCurrentStep--;
+            renderTutorialStep();
+          }
+        };
+        document.getElementById('tutorialNextBtn').onclick = function () {
+          if (tutorialCurrentStep < TUTORIAL_STEPS.length) {
+            tutorialCurrentStep++;
+            renderTutorialStep();
+          } else {
+            closeModal('viewerTutorialModal');
+          }
+        };
+        document.getElementById('copyCodeBeautifyBtn').onclick = function () {
+          copyToClipboard('https://codebeautify.org/htmlviewer#', 'CodeBeautify link copied!');
+        };
+        document.getElementById('openTutorialFromSettingsBtn').onclick = function () {
+          closeModal('settingsModal');
+          openViewerTutorial(1);
+        };
+
         // Hidden Developer Console trigger: 6 clicks on top-left logo when signed in as 990036
         document.getElementById('brandLogo').addEventListener('click', function () {
           if (state.myId !== DEV_PROFILE_ID || isAppLocked) {
@@ -3037,6 +3369,8 @@
       async function boot() {
         try {
           attachListeners();
+          updateViewerBanner();
+          fetchTutorialImages(false);
           renderMyCardAvatar();
           if (await checkAppVersion(false)) return;
           var authRaw = safeGet(AUTH_KEY);
