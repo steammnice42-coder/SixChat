@@ -1,9 +1,10 @@
-[SixChat_2.2.4.html](https://github.com/user-attachments/files/36185946/SixChat_2.2.4.html)
+[SixChat_3.0.0.html](https://github.com/user-attachments/files/36192976/SixChat_3.0.0.html)
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; connect-src https://sixchat-46a6a-default-rtdb.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com;" />
   <title>SixChat</title>
   <style>
     :root {
@@ -68,6 +69,7 @@
     .btn-primary:disabled { opacity:0.5; cursor:not-allowed; }
     .btn-secondary { background:var(--bg-panel); border:1px solid var(--border); color:var(--text-main); }
     .btn-secondary:hover { background:var(--bg-hover); }
+    .btn-secondary:disabled { opacity:0.45; cursor:not-allowed; }
     .btn-sm { padding:5px 10px; font-size:12px; border-radius:7px; }
     .btn-accept { background:rgba(34,197,94,0.16); color:#4ade80; border:1px solid rgba(34,197,94,0.35); border-radius:7px; font-weight:600; }
     .btn-accept:hover { background:rgba(34,197,94,0.28); }
@@ -106,9 +108,10 @@
     .chat-header { height:66px; padding:0 18px; background:var(--bg-sidebar); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-shrink:0; }
     .chat-header-left { display:flex; align-items:center; gap:12px; min-width:0; }
     .back-btn { display:none; padding:6px 8px; border-radius:8px; background:var(--bg-panel); border:1px solid var(--border); }
-    .header-title { font-size:15.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .header-title { font-size:15.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:6px; }
     .header-sub { font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .header-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .e2ee-pill { font-size:10px; font-weight:700; padding:2px 6px; border-radius:999px; background:rgba(34,197,94,0.15); color:#4ade80; border:1px solid rgba(34,197,94,0.35); }
     .messages { flex:1; overflow-y:auto; padding:18px 20px; display:flex; flex-direction:column; gap:8px; position:relative; }
     .drag-overlay { position:absolute; inset:0; background:rgba(79,70,229,0.22); border:2px dashed var(--accent); display:none; align-items:center; justify-content:center; font-size:16px; font-weight:700; color:#fff; z-index:15; pointer-events:none; }
     .drag-overlay.show { display:flex; }
@@ -276,7 +279,35 @@
     .dev-user-meta { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; font-size:12px; color:var(--text-muted); }
     .dev-user-meta strong { color:var(--text-main); font-weight:600; }
     .dev-added-box { font-size:12px; color:var(--text-muted); background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:7px 10px; line-height:1.45; word-break:break-word; }
-    .dev-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .dev-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; flex-wrap:wrap; }
+    .dev-added-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:5px; }
+    .dev-contact-chip {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:600;
+      background:var(--bg-panel); border:1px solid var(--border); color:var(--text-main);
+      transition:background 0.12s, border-color 0.12s;
+    }
+    .dev-contact-chip:hover { background:var(--bg-hover); border-color:var(--accent); }
+    .dev-contact-chip.active { background:rgba(99,102,241,0.22); border-color:var(--accent); color:#e0e7ff; }
+    .dev-chip-count { font-size:10.5px; color:var(--text-muted); font-weight:700; }
+    .dev-dm-header-bar {
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      padding-bottom:10px; border-bottom:1px solid var(--border);
+    }
+    .dev-dm-title { font-size:14px; font-weight:700; color:var(--text-main); }
+    .dev-dm-sub { font-size:12px; color:var(--text-muted); }
+    .dev-dm-peers-bar {
+      display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px;
+      background:var(--bg-input); border:1px solid var(--border); border-radius:10px;
+    }
+    .dev-dm-feed {
+      background:var(--bg-app); border:1px solid var(--border); border-radius:12px;
+      padding:14px; min-height:260px; max-height:44vh; overflow-y:auto;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .dev-dm-empty {
+      margin:auto; text-align:center; color:var(--text-muted); font-size:13px; padding:24px 12px;
+    }
 
     @media (max-width:768px) {
       .sidebar { width:100%; min-width:0; }
@@ -353,7 +384,6 @@
         <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
           <button class="btn-secondary btn-sm" id="softUpdateNotesBtn" type="button" style="display:none;">What's New</button>
           <a class="btn-primary btn-sm" id="softUpdateLink" target="_blank" rel="noopener noreferrer">Download</a>
-          <button class="btn-secondary btn-sm" id="softUpdateBlobBtn" style="display:none;">Download File</button>
           <button class="modal-close" id="dismissSoftUpdateBtn" style="width:24px;height:24px;font-size:15px;">×</button>
         </div>
       </div>
@@ -489,7 +519,6 @@
       </p>
       <div class="update-notes" id="updateLockNotes" style="display:none;"></div>
       <a class="btn-primary" id="updateLockLinkBtn" target="_blank" rel="noopener noreferrer" style="display:none;">Download New Version</a>
-      <button class="btn-primary" id="updateLockBlobBtn" type="button" style="display:none;">Download New HTML File</button>
       <div class="url-copy-row" id="updateUrlCopyRow" style="display:none;">
         <input type="text" id="updateUrlInput" readonly />
         <button class="copy-btn" id="copyUpdateUrlBtn" type="button">Copy Link</button>
@@ -511,7 +540,6 @@
       <div class="modal-footer">
         <button class="btn-secondary" data-close="whatsNewModal">Close</button>
         <a class="btn-primary" id="whatsNewLinkBtn" target="_blank" rel="noopener noreferrer" style="display:none;">Download</a>
-        <button class="btn-primary" id="whatsNewBlobBtn" type="button" style="display:none;">Download File</button>
       </div>
     </div>
   </div>
@@ -533,7 +561,7 @@
           <button class="tab-btn" id="tabLoginBtn" type="button">Existing Number</button>
         </div>
         <div id="createPane" style="display:flex; flex-direction:column; gap:12px;">
-          <div class="hint">Claim a permanent 6-digit number and pick a PIN so you can sign back in on any browser or device.</div>
+          <div class="hint">Claim a permanent 6-digit number and pick a strong PIN/password (min 6 characters) so you can sign back in securely.</div>
           <div class="id-preview-row">
             <div>
               <div class="device-id-label">Your New 6-Digit Number</div>
@@ -542,8 +570,8 @@
             <button class="copy-btn" id="rerollIdBtn" type="button">Reroll</button>
           </div>
           <div class="field">
-            <label for="createPinInput">Choose a PIN / Password (min 4 characters)</label>
-            <input type="password" id="createPinInput" placeholder="e.g. 1234" />
+            <label for="createPinInput">Choose a PIN / Password (min 6 characters)</label>
+            <input type="password" id="createPinInput" placeholder="At least 6 characters" />
           </div>
           <div class="form-error" id="createErr"></div>
           <button class="btn-primary" id="createAccountBtn" type="button">Claim Number &amp; Start</button>
@@ -560,6 +588,18 @@
           </div>
           <div class="form-error" id="loginErr"></div>
           <button class="btn-primary" id="loginAccountBtn" type="button">Sign In</button>
+        </div>
+        <div id="migratePane" style="display:none; flex-direction:column; gap:12px;">
+          <div class="hint" id="migrateInfoText">Upgrade your existing account to a 6+ character PIN to enable Firebase Auth protection. Your contacts, groups, and chats will be preserved.</div>
+          <div class="field">
+            <label for="migrateNewPinInput">New PIN / Password (min 6 characters)</label>
+            <input type="password" id="migrateNewPinInput" placeholder="At least 6 characters" />
+          </div>
+          <div class="form-error" id="migrateErr"></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" id="migrateCancelBtn" type="button" style="flex:1;">Back</button>
+            <button class="btn-primary" id="migrateConfirmBtn" type="button" style="flex:2;">Upgrade &amp; Sign In</button>
+          </div>
         </div>
       </div>
     </div>
@@ -692,7 +732,7 @@
         <div class="id-preview-row">
           <div>
             <div class="device-id-label">App Version</div>
-            <div style="font-weight:700; font-size:15px;" id="settingsVersionDisplay">v2.2.4</div>
+            <div style="font-weight:700; font-size:15px;" id="settingsVersionDisplay">v2.2.6</div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn-secondary btn-sm" id="openTutorialFromSettingsBtn" type="button">Viewer Guide</button>
@@ -717,7 +757,7 @@
           <label>Change PIN</label>
           <div style="display:flex; flex-direction:column; gap:8px;">
             <input type="password" id="oldPinInput" placeholder="Current PIN" />
-            <input type="password" id="newPinInput" placeholder="New PIN (min 4 characters)" />
+            <input type="password" id="newPinInput" placeholder="New PIN (min 6 characters)" />
             <div class="form-error" id="changePinErr"></div>
             <button class="btn-primary btn-sm" id="saveNewPinBtn" type="button" style="align-self:flex-start;">Update PIN</button>
           </div>
@@ -743,50 +783,80 @@
         <button class="modal-close" id="devCloseXBtn" type="button">×</button>
       </div>
       <div class="modal-body">
-        <div class="dev-stats-row">
-          <div class="dev-stat-box">
-            <div class="dev-stat-label">Total Accounts</div>
-            <div class="dev-stat-val" id="devStatTotal">0</div>
+        <div id="devPinGateView" style="display:flex; flex-direction:column; gap:12px; max-width:360px; margin:16px auto; width:100%;">
+          <div class="hint">Re-enter the PIN/password for #990036 to unlock the Developer Console.</div>
+          <div class="field">
+            <label for="devPinInput">Developer PIN / Password</label>
+            <input type="password" id="devPinInput" placeholder="Enter PIN" />
           </div>
-          <div class="dev-stat-box">
-            <div class="dev-stat-label">Known Users</div>
-            <div class="dev-stat-val" id="devStatKnown">0</div>
-          </div>
-          <div class="dev-stat-box">
-            <div class="dev-stat-label">Unknown Users</div>
-            <div class="dev-stat-val" id="devStatUnknown">0</div>
-          </div>
-          <div class="dev-stat-box">
-            <div class="dev-stat-label">Online Now</div>
-            <div class="dev-stat-val" id="devStatOnline">0</div>
-          </div>
+          <div class="form-error" id="devPinErr"></div>
+          <button class="btn-primary" id="devPinUnlockBtn" type="button">Unlock Console</button>
         </div>
 
-        <div class="dev-controls">
-          <input type="text" id="devSearchInput" placeholder="Filter by number, User value, or added contact..." />
-          <select id="devSortSelect">
-            <option value="lastSeenAsc">Last Online: Oldest First (Inactive)</option>
-            <option value="lastSeenDesc">Last Online: Newest First</option>
-            <option value="createdAsc">Created: Oldest First</option>
-            <option value="createdDesc">Created: Newest First</option>
-            <option value="idAsc">Number: Ascending</option>
-          </select>
-          <button class="btn-secondary btn-sm" id="devRefreshBtn" type="button">Refresh</button>
+        <div id="devUsersView" style="display:none; flex-direction:column; gap:14px;">
+          <div class="dev-stats-row">
+            <div class="dev-stat-box">
+              <div class="dev-stat-label">Total Accounts</div>
+              <div class="dev-stat-val" id="devStatTotal">0</div>
+            </div>
+            <div class="dev-stat-box">
+              <div class="dev-stat-label">Known Users</div>
+              <div class="dev-stat-val" id="devStatKnown">0</div>
+            </div>
+            <div class="dev-stat-box">
+              <div class="dev-stat-label">Unknown Users</div>
+              <div class="dev-stat-val" id="devStatUnknown">0</div>
+            </div>
+            <div class="dev-stat-box">
+              <div class="dev-stat-label">Online Now</div>
+              <div class="dev-stat-val" id="devStatOnline">0</div>
+            </div>
+          </div>
+
+          <div class="dev-controls">
+            <input type="text" id="devSearchInput" placeholder="Filter by number, User value, or added contact..." />
+            <select id="devSortSelect">
+              <option value="lastSeenAsc">Last Online: Oldest First (Inactive)</option>
+              <option value="lastSeenDesc">Last Online: Newest First</option>
+              <option value="createdAsc">Created: Oldest First</option>
+              <option value="createdDesc">Created: Newest First</option>
+              <option value="idAsc">Number: Ascending</option>
+            </select>
+            <button class="btn-secondary btn-sm" id="devRefreshBtn" type="button">Refresh</button>
+          </div>
+
+          <div id="devStatusMsg" class="hint"></div>
+
+          <div class="dev-section-hdr">
+            <span>Known Users</span>
+            <span class="badge-count" id="devKnownBadge">0</span>
+          </div>
+          <div class="dev-list" id="devKnownList"></div>
+
+          <div class="dev-section-hdr" style="margin-top:6px;">
+            <span>Unknown Users</span>
+            <span class="badge-count" id="devUnknownBadge">0</span>
+          </div>
+          <div class="dev-list" id="devUnknownList"></div>
         </div>
 
-        <div id="devStatusMsg" class="hint"></div>
-
-        <div class="dev-section-hdr">
-          <span>Known Users</span>
-          <span class="badge-count" id="devKnownBadge">0</span>
+        <div id="devDmView" style="display:none; flex-direction:column; gap:12px;">
+          <div class="dev-dm-header-bar">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <button class="btn-secondary btn-sm" id="devDmBackBtn" type="button">← Back</button>
+              <div style="min-width:0;">
+                <div class="dev-dm-title" id="devDmUserTitle">DMs</div>
+                <div class="dev-dm-sub" id="devDmUserSub"></div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="text" id="devDmSearchInput" placeholder="Search messages..." style="background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:12.5px; outline:none; width:170px;" />
+              <button class="btn-secondary btn-sm" id="devDmRefreshBtn" type="button">Refresh</button>
+            </div>
+          </div>
+          <div class="dev-dm-peers-bar" id="devDmPeersBar"></div>
+          <div class="dev-dm-feed" id="devDmFeed"></div>
         </div>
-        <div class="dev-list" id="devKnownList"></div>
-
-        <div class="dev-section-hdr" style="margin-top:6px;">
-          <span>Unknown Users</span>
-          <span class="badge-count" id="devUnknownBadge">0</span>
-        </div>
-        <div class="dev-list" id="devUnknownList"></div>
       </div>
       <div class="modal-footer">
         <button class="btn-secondary" id="devCloseBtn" type="button">Close</button>
@@ -799,40 +869,32 @@
       var jsBanner = document.getElementById('jsBlockedBanner');
       if (jsBanner) jsBanner.classList.remove('show');
 
-      var APP_VERSION = '2.2.4';
+      var APP_VERSION = '2.2.6';
       var DEV_PROFILE_ID = '990036';
       var DB_URL = 'https://sixchat-46a6a-default-rtdb.firebaseio.com';
+      // Optional: Paste your Firebase Web API Key here & enable Email/Password Auth in Firebase Console
+      var FIREBASE_API_KEY = 'AIzaSyA4bt2YWemQ0yduPMa_Tin-ybDOSSd94sE';
+      // Optional: e.g. ['github.com', 'yourdomain.com'] - empty array allows any valid https:// update link
+      var TRUSTED_UPDATE_HOSTS = [];
+
       var AUTH_KEY = 'sixchat_https_auth_v1';
+      var SESSION_KEY = 'sixchat_session_v1';
       var STATE_PREFIX = 'sixchat_https_state_v1_';
+      var MUTE_PREFIX = 'sixchat_mutes_v1_';
       var SOUND_KEY = 'sixchat_sound_v1';
       var MAX_MSG_LEN = 2000;
-      var SPAM_MSG_THRESHOLD = 8; // > 8 messages triggers mute
+      var SPAM_MSG_THRESHOLD = 8;
       var SPAM_WINDOW_MS = 8000;
       var SPAM_MUTE_MS = 10000;
       var EMOJIS = ['😊','😂','❤️','👍','🔥','🎉','🙌','😎','🤔','😭','👀','🚀','💯','✨','🙏','👏','🥳','😴'];
       var SAFE_IMG_REGEX = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+      var WEAK_PINS = { '000000':1,'111111':1,'222222':1,'333333':1,'444444':1,'555555':1,'666666':1,'777777':1,'888888':1,'999999':1,'123456':1,'654321':1,'password':1,'qwerty':1,'abc123':1 };
 
       var TUTORIAL_STEPS = [
-        {
-          step: 1,
-          text: 'First, make sure you are at this link, "https://codebeautify.org/htmlviewer#"',
-          imageKey: null
-        },
-        {
-          step: 2,
-          text: 'Now click on this folder button',
-          imageKey: 'step2'
-        },
-        {
-          step: 3,
-          text: 'Now, find this file inside of your downloads, it does not have to be the same version, (Note: If you see "OpenInAnHTMLViewer" ask Owen for the new file, your version does not have the auto update code)',
-          imageKey: 'step3'
-        },
-        {
-          step: 4,
-          text: 'Now once you have imported the file, click this button to open it into a new tab and enter full screen for a better view and out of tab chat notifications',
-          imageKey: 'step4'
-        }
+        { step: 1, text: 'First, make sure you are at this link, "https://codebeautify.org/htmlviewer#"', imageKey: null },
+        { step: 2, text: 'Now click on this folder button', imageKey: 'step2' },
+        { step: 3, text: 'Now, find this file inside of your downloads, it does not have to be the same version, (Note: If you see "OpenInAnHTMLViewer" ask Owen for the new file, your version does not have the auto update code)', imageKey: 'step3' },
+        { step: 4, text: 'Now once you have imported the file, click this button to open it into a new tab and enter full screen for a better view and out of tab chat notifications', imageKey: 'step4' }
       ];
 
       function showFatalError(msg) {
@@ -846,6 +908,27 @@
       function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
       function safeSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
       function safeDel(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+      function sessGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+      function sessSet(k, v) { try { window.sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
+      function sessDel(k) { try { window.sessionStorage.removeItem(k); } catch (e) {} }
+
+      function isSafeHttpsUrl(rawUrl, allowedHosts) {
+        if (typeof rawUrl !== 'string') return false;
+        try {
+          var u = new URL(rawUrl.trim());
+          if (u.protocol !== 'https:') return false;
+          if (Array.isArray(allowedHosts) && allowedHosts.length > 0) {
+            var host = u.hostname.toLowerCase();
+            return allowedHosts.some(function (h) {
+              var lc = String(h).toLowerCase();
+              return host === lc || host.endsWith('.' + lc);
+            });
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
 
       function compareVersions(a, b) {
         var pa = String(a || '0').replace(/^v/i, '').split('.');
@@ -857,6 +940,13 @@
           if (na > nb) return 1;
         }
         return 0;
+      }
+
+      function constTimeEqual(a, b) {
+        if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+        var diff = 0;
+        for (var i = 0; i < a.length; i++) diff |= (a.charCodeAt(i) ^ b.charCodeAt(i));
+        return diff === 0;
       }
 
       function sha256(input) {
@@ -924,8 +1014,18 @@
         seenMsgIds: {},
         blocked: {},
         peerPfps: {},
-        peerPfpTimes: {}
+        peerPfpTimes: {},
+        peerKeys: {},
+        e2eeBundle: null
       };
+      var authSession = { uid: null, idToken: null, refreshToken: null, expiresAt: 0 };
+      var myCryptoKeys = null; // { ecdhPriv, ecdhPub, ecdhPubJwk, signPriv, signPub, signPubJwk }
+      var sharedAesCache = {};
+      var pendingMigration = null;
+      var loginFailures = { count: 0, lockedUntil: 0 };
+      var devFailures = { count: 0, lockedUntil: 0 };
+      var devUnlocked = false;
+
       var activeChatKey = null, presenceMap = {}, typingState = {}, myTypingTimer = null, lastTypingSent = 0;
       var awayMessageCount = 0;
       var nicknameTargetId = null, contactOptTargetId = null, candidateId = generateSixDigits();
@@ -935,30 +1035,236 @@
       var spamTracker = {};
       var soundEnabled = safeGet(SOUND_KEY) === '1';
 
-      // Viewer Detection & Tutorial State
       var viewerBannerDismissed = false;
       var tutorialCurrentStep = 1;
       var tutorialImagesCache = {};
       var tutorialImagesLoaded = false;
 
-      // Developer Console (purely in-memory so refresh/new session keeps it hidden)
       var devLogoClicks = 0;
       var devLogoClickTimer = null;
       var devUsersCache = [];
       var devConfirmDeleteId = null;
+      var devSelectedUserId = null;
+      var devSelectedPeerId = null;
 
+      /* ---------------- Web Crypto E2EE & Signing ---------------- */
+      var hasSubtle = !!(window.crypto && window.crypto.subtle);
+      function bytesToB64(buf) {
+        var bytes = new Uint8Array(buf), bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+      function b64ToBytes(b64) {
+        var bin = atob(b64), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+      async function derivePinWrapKey(pin, saltBytes) {
+        var enc = new TextEncoder().encode(pin);
+        var baseKey = await crypto.subtle.importKey('raw', enc, 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: saltBytes, iterations: 150000, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+      async function createAndWrapCryptoKeys(pin) {
+        if (!hasSubtle) return { keys: null, bundle: null };
+        var ecdhPair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+        var ecdsaPair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+        var raw = {
+          ecdhPubJwk: await crypto.subtle.exportKey('jwk', ecdhPair.publicKey),
+          ecdhPrivJwk: await crypto.subtle.exportKey('jwk', ecdhPair.privateKey),
+          signPubJwk: await crypto.subtle.exportKey('jwk', ecdsaPair.publicKey),
+          signPrivJwk: await crypto.subtle.exportKey('jwk', ecdsaPair.privateKey)
+        };
+        var bundle = await wrapCryptoKeys(raw, pin);
+        return {
+          keys: {
+            ecdhPriv: ecdhPair.privateKey,
+            ecdhPub: ecdhPair.publicKey,
+            ecdhPubJwk: raw.ecdhPubJwk,
+            signPriv: ecdsaPair.privateKey,
+            signPub: ecdsaPair.publicKey,
+            signPubJwk: raw.signPubJwk,
+            raw: raw
+          },
+          bundle: bundle
+        };
+      }
+      async function wrapCryptoKeys(rawJwks, pin) {
+        if (!hasSubtle || !rawJwks) return null;
+        var salt = crypto.getRandomValues(new Uint8Array(16));
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        var wrapKey = await derivePinWrapKey(pin, salt);
+        var pt = new TextEncoder().encode(JSON.stringify(rawJwks));
+        var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, wrapKey, pt);
+        return { v: 1, salt: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(ct) };
+      }
+      async function importRawJwks(raw) {
+        if (!hasSubtle || !raw || !raw.ecdhPrivJwk || !raw.signPrivJwk) return null;
+        return {
+          ecdhPriv: await crypto.subtle.importKey('jwk', raw.ecdhPrivJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']),
+          ecdhPub: await crypto.subtle.importKey('jwk', raw.ecdhPubJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []),
+          ecdhPubJwk: raw.ecdhPubJwk,
+          signPriv: await crypto.subtle.importKey('jwk', raw.signPrivJwk, { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']),
+          signPub: await crypto.subtle.importKey('jwk', raw.signPubJwk, { name: 'ECDSA', namedCurve: 'P-256' }, true, ['verify']),
+          signPubJwk: raw.signPubJwk,
+          raw: raw
+        };
+      }
+      async function unwrapCryptoKeys(bundle, pin) {
+        if (!hasSubtle || !bundle || !bundle.ct) return null;
+        var wrapKey = await derivePinWrapKey(pin, b64ToBytes(bundle.salt));
+        var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(bundle.iv) }, wrapKey, b64ToBytes(bundle.ct));
+        var raw = JSON.parse(new TextDecoder().decode(pt));
+        return importRawJwks(raw);
+      }
+      function canonicalPacketString(pkt, fromId, targetId) {
+        return JSON.stringify([
+          String(pkt.type || ''),
+          String(pkt.id || ''),
+          String(fromId || ''),
+          String(targetId || ''),
+          Number(pkt.ts || 0),
+          pkt.enc && pkt.enc.ct ? String(pkt.enc.ct) : String(pkt.text || ''),
+          String(pkt.groupId || ''),
+          String(pkt.targetId || '')
+        ]);
+      }
+      async function signPacketObj(pkt, targetId) {
+        if (!hasSubtle || !myCryptoKeys || !myCryptoKeys.signPriv) return;
+        var data = new TextEncoder().encode(canonicalPacketString(pkt, state.myId, targetId));
+        var sigBuf = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, myCryptoKeys.signPriv, data);
+        pkt.sig = bytesToB64(sigBuf);
+      }
+      async function getPeerPublicKeys(peerId, force) {
+        if (!force && state.peerKeys[peerId] && state.peerKeys[peerId].fetchedAt && (Date.now() - state.peerKeys[peerId].fetchedAt) < 120000) {
+          return state.peerKeys[peerId];
+        }
+        try {
+          var results = await Promise.all([
+            fbRequest('/users/' + peerId + '/e2eePub.json', 'GET').catch(function () { return null; }),
+            fbRequest('/users/' + peerId + '/signPub.json', 'GET').catch(function () { return null; })
+          ]);
+          state.peerKeys[peerId] = {
+            e2eePub: (results[0] && results[0].kty === 'EC') ? results[0] : null,
+            signPub: (results[1] && results[1].kty === 'EC') ? results[1] : null,
+            fetchedAt: Date.now()
+          };
+          return state.peerKeys[peerId];
+        } catch (e) {
+          return state.peerKeys[peerId] || { e2eePub: null, signPub: null, fetchedAt: 0 };
+        }
+      }
+      async function verifyIncomingPacket(senderId, pkt) {
+        if (!hasSubtle) return true;
+        var pk = await getPeerPublicKeys(senderId, false);
+        if (!pk.signPub && pkt.sig) pk = await getPeerPublicKeys(senderId, true);
+        if (!pk.signPub) {
+          return !pkt.sig; // Legacy v2.2.5 compatibility when sender has no registered signPub
+        }
+        if (typeof pkt.sig !== 'string' || !pkt.sig) return false;
+        try {
+          var pubKey = await crypto.subtle.importKey('jwk', pk.signPub, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+          var data = new TextEncoder().encode(canonicalPacketString(pkt, senderId, state.myId));
+          return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pubKey, b64ToBytes(pkt.sig), data);
+        } catch (e) {
+          return false;
+        }
+      }
+      async function getSharedAesKey(peerId, peerE2eePubJwk) {
+        var fp = peerId + ':' + (peerE2eePubJwk.x || '');
+        if (sharedAesCache[fp]) return sharedAesCache[fp];
+        var peerKey = await crypto.subtle.importKey('jwk', peerE2eePubJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+        var aesKey = await crypto.subtle.deriveKey(
+          { name: 'ECDH', public: peerKey },
+          myCryptoKeys.ecdhPriv,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+        sharedAesCache[fp] = aesKey;
+        return aesKey;
+      }
+      async function encryptDmPayload(targetId, payloadObj) {
+        if (!hasSubtle || !myCryptoKeys || !myCryptoKeys.ecdhPriv) return null;
+        var pk = await getPeerPublicKeys(targetId, false);
+        if (!pk.e2eePub) return null;
+        var aesKey = await getSharedAesKey(targetId, pk.e2eePub);
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        var pt = new TextEncoder().encode(JSON.stringify(payloadObj));
+        var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, aesKey, pt);
+        return { v: 1, iv: bytesToB64(iv), ct: bytesToB64(ct) };
+      }
+      async function decryptDmPayload(senderId, encObj) {
+        if (!hasSubtle || !myCryptoKeys || !myCryptoKeys.ecdhPriv || !encObj || !encObj.ct || !encObj.iv) return null;
+        var pk = await getPeerPublicKeys(senderId, false);
+        if (!pk.e2eePub) pk = await getPeerPublicKeys(senderId, true);
+        if (!pk.e2eePub) return null;
+        var aesKey = await getSharedAesKey(senderId, pk.e2eePub);
+        var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(encObj.iv) }, aesKey, b64ToBytes(encObj.ct));
+        return JSON.parse(new TextDecoder().decode(pt));
+      }
+
+      /* ---------------- Firebase Auth + RTDB Requests ---------------- */
+      function isFirebaseAuthConfigured() {
+        return typeof FIREBASE_API_KEY === 'string' && FIREBASE_API_KEY.trim().length > 10;
+      }
+      async function fbAuthCall(endpoint, body) {
+        var res = await fetch('https://identitytoolkit.googleapis.com/v1/' + endpoint + '?key=' + encodeURIComponent(FIREBASE_API_KEY.trim()), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        var data = await res.json();
+        if (!res.ok) {
+          var code = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+          throw new Error(code);
+        }
+        return data;
+      }
+      async function refreshIdTokenIfNeeded(force) {
+        if (!isFirebaseAuthConfigured() || !authSession.refreshToken) return null;
+        if (!force && authSession.idToken && Date.now() < (authSession.expiresAt - 60000)) return authSession.idToken;
+        var res = await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(FIREBASE_API_KEY.trim()), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(authSession.refreshToken)
+        });
+        if (!res.ok) throw new Error('Session expired. Please sign in again.');
+        var data = await res.json();
+        authSession.idToken = data.id_token;
+        authSession.refreshToken = data.refresh_token || authSession.refreshToken;
+        authSession.uid = data.user_id || authSession.uid;
+        authSession.expiresAt = Date.now() + ((parseInt(data.expires_in, 10) || 3600) * 1000);
+        return authSession.idToken;
+      }
       async function fbRequest(path, method, body) {
+        var url = DB_URL + path;
+        if (isFirebaseAuthConfigured() && authSession.refreshToken) {
+          try {
+            var tok = await refreshIdTokenIfNeeded(false);
+            if (tok) url += (url.indexOf('?') === -1 ? '?' : '&') + 'auth=' + encodeURIComponent(tok);
+          } catch (e) {}
+        }
         var opts = { method: method || 'GET', cache: 'no-store' };
         if (body !== undefined) {
           opts.headers = { 'Content-Type': 'application/json' };
           opts.body = JSON.stringify(body);
         }
-        var res = await fetch(DB_URL + path, opts);
+        var res = await fetch(url, opts);
+        if (res.status === 401 && isFirebaseAuthConfigured() && authSession.refreshToken) {
+          var freshTok = await refreshIdTokenIfNeeded(true);
+          var retryUrl = DB_URL + path + (path.indexOf('?') === -1 ? '?' : '&') + 'auth=' + encodeURIComponent(freshTok);
+          res = await fetch(retryUrl, opts);
+        }
         if (!res.ok) throw new Error('HTTP ' + res.status + ' (' + res.statusText + ')');
         var txt = await res.text();
         return txt ? JSON.parse(txt) : null;
       }
-
       /* ---------------- CodeBeautify Viewer Detection & Tutorial ---------------- */
       function isUsingCodeBeautify() {
         var candidates = [];
@@ -986,12 +1292,7 @@
         if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s) && s.length < 2500000) {
           return true;
         }
-        try {
-          var parsed = new URL(s);
-          return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-        } catch (e) {
-          return false;
-        }
+        return isSafeHttpsUrl(s);
       }
 
       async function fetchTutorialImages(forceRefresh) {
@@ -1097,18 +1398,6 @@
       }
       /* -------------- End Viewer Detection & Tutorial -------------- */
 
-      function triggerBlobDownload(htmlText, versionLabel) {
-        var blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'SixChat' + (versionLabel ? '-v' + String(versionLabel).replace(/^v/i, '') : '') + '.html';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
-      }
-
       function lockAppForUpdate(cfg) {
         isAppLocked = true;
         latestUpdateConfig = cfg;
@@ -1119,16 +1408,15 @@
         document.getElementById('updateLockMsg').textContent = 'You are using SixChat v' + APP_VERSION + ', which is outdated and disabled. Please download v' + String(targetVer).replace(/^v/i, '') + ' to continue.';
         var notesEl = document.getElementById('updateLockNotes');
         var notes = cfg.releaseNotes || cfg.message || '';
-        notesEl.textContent = notes;
+        notesEl.textContent = String(notes);
         notesEl.style.display = notes ? 'block' : 'none';
         var linkBtn = document.getElementById('updateLockLinkBtn'), urlRow = document.getElementById('updateUrlCopyRow'), urlInput = document.getElementById('updateUrlInput');
-        if (cfg.downloadUrl) {
-          linkBtn.href = cfg.downloadUrl; linkBtn.style.display = 'inline-flex';
-          urlInput.value = cfg.downloadUrl; urlRow.style.display = 'flex';
+        if (isSafeHttpsUrl(cfg.downloadUrl, TRUSTED_UPDATE_HOSTS)) {
+          linkBtn.href = cfg.downloadUrl.trim(); linkBtn.style.display = 'inline-flex';
+          urlInput.value = cfg.downloadUrl.trim(); urlRow.style.display = 'flex';
         } else {
-          linkBtn.style.display = 'none'; urlRow.style.display = 'none';
+          linkBtn.removeAttribute('href'); linkBtn.style.display = 'none'; urlRow.style.display = 'none';
         }
-        document.getElementById('updateLockBlobBtn').style.display = cfg.htmlCode ? 'inline-flex' : 'none';
         document.getElementById('updateLockOverlay').classList.add('open');
       }
 
@@ -1150,13 +1438,13 @@
             updateViewerBanner();
           }
           var softBanner = document.getElementById('softUpdateBanner');
-          if (!softUpdateDismissed && cfg.latestVersion && compareVersions(APP_VERSION, cfg.latestVersion) < 0 && (cfg.downloadUrl || cfg.htmlCode)) {
+          var hasTrustedUrl = isSafeHttpsUrl(cfg.downloadUrl, TRUSTED_UPDATE_HOSTS);
+          if (!softUpdateDismissed && cfg.latestVersion && compareVersions(APP_VERSION, cfg.latestVersion) < 0 && hasTrustedUrl) {
             document.getElementById('softUpdateText').textContent = 'Update available: v' + String(cfg.latestVersion).replace(/^v/i, '') + ' (you have v' + APP_VERSION + ')';
-            var sLink = document.getElementById('softUpdateLink'), sBlob = document.getElementById('softUpdateBlobBtn'), sNotesBtn = document.getElementById('softUpdateNotesBtn');
+            var sLink = document.getElementById('softUpdateLink'), sNotesBtn = document.getElementById('softUpdateNotesBtn');
             var notes = cfg.releaseNotes || cfg.message || '';
             sNotesBtn.style.display = notes ? 'inline-flex' : 'none';
-            if (cfg.downloadUrl) { sLink.href = cfg.downloadUrl; sLink.style.display = 'inline-flex'; } else { sLink.style.display = 'none'; }
-            sBlob.style.display = cfg.htmlCode ? 'inline-flex' : 'none';
+            sLink.href = cfg.downloadUrl.trim(); sLink.style.display = 'inline-flex';
             softBanner.classList.add('show');
           } else {
             softBanner.classList.remove('show');
@@ -1324,6 +1612,43 @@
         }
       }
 
+      function loadPersistedMutes() {
+        if (!state.myId) return;
+        spamTracker = {};
+        try {
+          var raw = safeGet(MUTE_PREFIX + state.myId);
+          if (!raw) return;
+          var obj = JSON.parse(raw);
+          var now = Date.now();
+          Object.keys(obj || {}).forEach(function (ck) {
+            spamTracker[ck] = {};
+            Object.keys(obj[ck] || {}).forEach(function (sid) {
+              var mu = Number(obj[ck][sid]);
+              if (mu > now && mu <= now + SPAM_MUTE_MS + 1000) {
+                spamTracker[ck][sid] = { items: [], mutedUntil: mu };
+              }
+            });
+          });
+        } catch (e) {}
+      }
+
+      function savePersistedMutes() {
+        if (!state.myId) return;
+        try {
+          var out = {}, now = Date.now();
+          Object.keys(spamTracker).forEach(function (ck) {
+            Object.keys(spamTracker[ck] || {}).forEach(function (sid) {
+              var mu = spamTracker[ck][sid].mutedUntil || 0;
+              if (mu > now) {
+                if (!out[ck]) out[ck] = {};
+                out[ck][sid] = Math.min(mu, now + SPAM_MUTE_MS);
+              }
+            });
+          });
+          safeSet(MUTE_PREFIX + state.myId, JSON.stringify(out));
+        } catch (e) {}
+      }
+
       function saveLocalState() {
         if (!state.myId) return;
         try { safeSet(STATE_PREFIX + state.myId, JSON.stringify(state)); } catch (e) {}
@@ -1348,6 +1673,7 @@
             blocked: state.blocked,
             peerPfps: state.peerPfps,
             peerPfpTimes: state.peerPfpTimes,
+            e2eeBundle: state.e2eeBundle,
             updatedAt: Date.now()
           }).catch(function () {});
         }, 700);
@@ -1530,6 +1856,7 @@
           });
           entry.items = [];
           entry.mutedUntil = Date.now() + SPAM_MUTE_MS;
+          savePersistedMutes();
           deleteSpammedMessages(chatKey, senderId, idSet);
           addChatMessage(chatKey, {
             id: 'sys_spam_' + uid(),
@@ -1629,32 +1956,288 @@
         }
       }
 
-      /* ---------------- Developer Console ---------------- */
+      /* ---------------- Developer Console (PIN-Gated) ---------------- */
       function closeDevConsole() {
         devLogoClicks = 0;
         clearTimeout(devLogoClickTimer);
+        devUnlocked = false;
         devConfirmDeleteId = null;
+        devSelectedUserId = null;
+        devSelectedPeerId = null;
         devUsersCache = [];
         document.getElementById('devConsoleModal').classList.remove('open');
+        document.getElementById('devPinGateView').style.display = 'flex';
+        document.getElementById('devPinInput').value = '';
+        document.getElementById('devPinErr').classList.remove('show');
+        document.getElementById('devUsersView').style.display = 'none';
+        document.getElementById('devDmView').style.display = 'none';
         document.getElementById('devKnownList').innerHTML = '';
         document.getElementById('devUnknownList').innerHTML = '';
+        document.getElementById('devDmPeersBar').innerHTML = '';
+        document.getElementById('devDmFeed').innerHTML = '';
         document.getElementById('devSearchInput').value = '';
+        document.getElementById('devDmSearchInput').value = '';
       }
 
       async function openDevConsole() {
         if (state.myId !== DEV_PROFILE_ID || isAppLocked) return;
         devConfirmDeleteId = null;
+        devSelectedUserId = null;
+        devSelectedPeerId = null;
         document.getElementById('devSearchInput').value = '';
+        document.getElementById('devDmSearchInput').value = '';
+        document.getElementById('devDmView').style.display = 'none';
         openModal('devConsoleModal');
-        await loadDevConsoleData();
+        if (!devUnlocked) {
+          document.getElementById('devPinGateView').style.display = 'flex';
+          document.getElementById('devUsersView').style.display = 'none';
+          document.getElementById('devPinInput').value = '';
+          document.getElementById('devPinErr').classList.remove('show');
+          setTimeout(function () { document.getElementById('devPinInput').focus(); }, 60);
+        } else {
+          document.getElementById('devPinGateView').style.display = 'none';
+          document.getElementById('devUsersView').style.display = 'flex';
+          await loadDevConsoleData();
+        }
+      }
+
+      async function unlockDevConsole() {
+        if (state.myId !== DEV_PROFILE_ID || isAppLocked) { closeDevConsole(); return; }
+        var errEl = document.getElementById('devPinErr');
+        errEl.classList.remove('show');
+        if (Date.now() < devFailures.lockedUntil) {
+          var sec = Math.ceil((devFailures.lockedUntil - Date.now()) / 1000);
+          errEl.textContent = 'Too many failed attempts. Wait ' + sec + 's.';
+          errEl.classList.add('show');
+          return;
+        }
+        var pin = document.getElementById('devPinInput').value;
+        if (!pin) { errEl.textContent = 'Enter the PIN/password for #990036.'; errEl.classList.add('show'); return; }
+        var btn = document.getElementById('devPinUnlockBtn');
+        btn.disabled = true; btn.textContent = 'Verifying...';
+        try {
+          var ok = false;
+          if (isFirebaseAuthConfigured() && authSession.uid) {
+            try {
+              await fbAuthCall('accounts:signInWithPassword', {
+                email: DEV_PROFILE_ID + '@sixchat.local',
+                password: pin,
+                returnSecureToken: false
+              });
+              ok = true;
+            } catch (authErr) {
+              var legacyHash = await fbRequest('/users/' + DEV_PROFILE_ID + '/pinHash.json', 'GET').catch(function () { return null; });
+              if (legacyHash && constTimeEqual(legacyHash, sha256(DEV_PROFILE_ID + ':' + pin))) ok = true;
+            }
+          } else {
+            var storedHash = await fbRequest('/users/' + DEV_PROFILE_ID + '/pinHash.json', 'GET');
+            if (storedHash && constTimeEqual(storedHash, sha256(DEV_PROFILE_ID + ':' + pin))) ok = true;
+          }
+          if (!ok) {
+            devFailures.count++;
+            if (devFailures.count >= 5) {
+              devFailures.lockedUntil = Date.now() + 30000;
+              devFailures.count = 0;
+              errEl.textContent = 'Too many failed attempts. Locked for 30s.';
+            } else {
+              errEl.textContent = 'Incorrect PIN.';
+            }
+            errEl.classList.add('show');
+            return;
+          }
+          devFailures = { count: 0, lockedUntil: 0 };
+          devUnlocked = true;
+          document.getElementById('devPinInput').value = '';
+          document.getElementById('devPinGateView').style.display = 'none';
+          document.getElementById('devUsersView').style.display = 'flex';
+          await loadDevConsoleData();
+        } catch (e) {
+          errEl.textContent = 'Verification failed: ' + (e.message || e);
+          errEl.classList.add('show');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Unlock Console';
+        }
+      }
+
+      function openDevDmView(userId, peerId) {
+        if (state.myId !== DEV_PROFILE_ID || !devUnlocked || isAppLocked) return;
+        devSelectedUserId = userId;
+        devSelectedPeerId = peerId || null;
+        document.getElementById('devDmSearchInput').value = '';
+        document.getElementById('devUsersView').style.display = 'none';
+        document.getElementById('devDmView').style.display = 'flex';
+        renderDevDmView(true);
+      }
+
+      function closeDevDmView() {
+        devSelectedUserId = null;
+        devSelectedPeerId = null;
+        document.getElementById('devDmSearchInput').value = '';
+        document.getElementById('devDmView').style.display = 'none';
+        document.getElementById('devUsersView').style.display = 'flex';
+      }
+
+      function renderDevDmView(scrollBottom) {
+        if (state.myId !== DEV_PROFILE_ID || !devUnlocked) { closeDevConsole(); return; }
+        var user = devUsersCache.find(function (item) { return item.id === devSelectedUserId; });
+        if (!user) { closeDevDmView(); return; }
+
+        document.getElementById('devDmUserTitle').textContent = 'DMs for #' + user.id + ' (User: ' + user.userValue + ')';
+        document.getElementById('devDmUserSub').textContent = user.added.length + ' added contact(s) • ' + user.totalDmMsgs + ' total DM message(s)';
+
+        var peersBar = document.getElementById('devDmPeersBar');
+        peersBar.innerHTML = '';
+
+        if (!user.added.length) {
+          var noContacts = document.createElement('div');
+          noContacts.className = 'hint';
+          noContacts.textContent = 'This user has no added contacts.';
+          peersBar.appendChild(noContacts);
+          var feedEmpty = document.getElementById('devDmFeed');
+          feedEmpty.innerHTML = '';
+          var emptyMsg = document.createElement('div');
+          emptyMsg.className = 'dev-dm-empty';
+          emptyMsg.textContent = 'No added contacts to view DMs for.';
+          feedEmpty.appendChild(emptyMsg);
+          return;
+        }
+
+        var peerExists = user.added.some(function (a) { return a.id === devSelectedPeerId; });
+        if (!peerExists) devSelectedPeerId = user.added[0].id;
+
+        var activePeerInfo = null;
+        user.added.forEach(function (a) {
+          if (a.id === devSelectedPeerId) activePeerInfo = a;
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'dev-contact-chip' + (a.id === devSelectedPeerId ? ' active' : '');
+          var nameSpan = document.createElement('span');
+          nameSpan.textContent = a.nickname ? ('#' + a.id + ' (' + a.nickname + ')') : ('#' + a.id);
+          var cntSpan = document.createElement('span');
+          cntSpan.className = 'dev-chip-count';
+          cntSpan.textContent = '• ' + a.msgCount;
+          chip.append(nameSpan, cntSpan);
+          chip.onclick = function () {
+            devSelectedPeerId = a.id;
+            renderDevDmView(true);
+          };
+          peersBar.appendChild(chip);
+        });
+
+        var feed = document.getElementById('devDmFeed');
+        feed.innerHTML = '';
+        var msgs = (user.dmsByPeer && user.dmsByPeer[devSelectedPeerId]) ? user.dmsByPeer[devSelectedPeerId] : [];
+        var query = document.getElementById('devDmSearchInput').value.trim().toLowerCase();
+
+        var filteredMsgs = msgs.filter(function (m) {
+          if (!query) return true;
+          var txt = String(m.text || '').toLowerCase();
+          var snd = String(m.sender || '').toLowerCase();
+          var rep = (m.replyTo && m.replyTo.text) ? String(m.replyTo.text).toLowerCase() : '';
+          return txt.indexOf(query) !== -1 || snd.indexOf(query) !== -1 || rep.indexOf(query) !== -1;
+        });
+
+        if (filteredMsgs.length === 0) {
+          var emptyDiv = document.createElement('div');
+          emptyDiv.className = 'dev-dm-empty';
+          emptyDiv.textContent = query
+            ? 'No messages match "' + query + '" in this DM.'
+            : 'No messages recorded between #' + user.id + ' and #' + devSelectedPeerId + '.';
+          feed.appendChild(emptyDiv);
+          return;
+        }
+
+        var peerLabel = activePeerInfo && activePeerInfo.nickname
+          ? ('#' + activePeerInfo.id + ' (' + activePeerInfo.nickname + ')')
+          : ('#' + devSelectedPeerId);
+
+        filteredMsgs.forEach(function (m) {
+          if (m.sys) {
+            var sysEl = document.createElement('div');
+            sysEl.className = 'sys-msg';
+            sysEl.textContent = String(m.text || '') + (m.ts ? ' • ' + formatFullDateTime(m.ts) : '');
+            feed.appendChild(sysEl);
+            return;
+          }
+
+          var isFromUser = m.sender === user.id;
+          var row = document.createElement('div');
+          row.className = 'msg-row ' + (isFromUser ? 'out' : 'in');
+
+          var senderHdr = document.createElement('div');
+          senderHdr.className = 'msg-sender-row';
+          var senderLbl = document.createElement('div');
+          senderLbl.className = 'msg-sender';
+          senderLbl.textContent = isFromUser
+            ? ('#' + user.id + ' (User: ' + user.userValue + ')')
+            : (m.sender === devSelectedPeerId ? peerLabel : ('#' + String(m.sender || 'Unknown')));
+          senderHdr.appendChild(senderLbl);
+          row.appendChild(senderHdr);
+
+          var hasImg = isValidSafeImage(m.image);
+          var bubble = document.createElement('div');
+          bubble.className = 'bubble' + (hasImg ? ' has-image' : '');
+
+          if (m.replyTo && typeof m.replyTo === 'object') {
+            var q = document.createElement('div');
+            q.className = 'reply-quote';
+            q.style.cursor = 'default';
+            var qs = document.createElement('div');
+            qs.className = 'reply-quote-sender';
+            qs.textContent = '#' + String(m.replyTo.sender || 'Unknown');
+            var qt = document.createElement('div');
+            qt.className = 'reply-quote-text';
+            var rTxt = String(m.replyTo.text || '');
+            qt.textContent = m.replyTo.hasImage && !rTxt ? '📷 Photo' : (m.replyTo.hasImage ? '📷 ' + rTxt : rTxt);
+            q.append(qs, qt);
+            bubble.appendChild(q);
+          }
+
+          if (hasImg) {
+            var imgEl = document.createElement('img');
+            imgEl.className = 'msg-image';
+            imgEl.src = m.image;
+            imgEl.alt = 'Shared photo';
+            imgEl.onclick = function () { openLightbox(m.image); };
+            bubble.appendChild(imgEl);
+          }
+
+          if (m.text) {
+            var txtEl = document.createElement('div');
+            txtEl.className = 'msg-text';
+            renderMessageTextWithLinks(txtEl, String(m.text));
+            bubble.appendChild(txtEl);
+          }
+
+          row.appendChild(bubble);
+
+          var meta = document.createElement('div');
+          meta.className = 'msg-meta';
+          var st = '';
+          if (m.status === 'delivered') st = ' • ✓✓';
+          else if (m.status === 'sent') st = ' • ✓';
+          else if (m.status === 'failed') st = ' • Failed';
+          meta.textContent = formatFullDateTime(m.ts) + st;
+          row.appendChild(meta);
+
+          feed.appendChild(row);
+        });
+
+        if (scrollBottom && !query) {
+          requestAnimationFrame(function () {
+            feed.scrollTop = feed.scrollHeight;
+          });
+        }
       }
 
       async function loadDevConsoleData() {
-        if (state.myId !== DEV_PROFILE_ID) { closeDevConsole(); return; }
+        if (state.myId !== DEV_PROFILE_ID || !devUnlocked) { closeDevConsole(); return; }
         var statusEl = document.getElementById('devStatusMsg');
         var refreshBtn = document.getElementById('devRefreshBtn');
+        var dmRefreshBtn = document.getElementById('devDmRefreshBtn');
         statusEl.textContent = 'Loading Firebase users and profiles...';
         refreshBtn.disabled = true;
+        if (dmRefreshBtn) dmRefreshBtn.disabled = true;
         try {
           var results = await Promise.all([
             fbRequest('/users.json', 'GET'),
@@ -1671,10 +2254,34 @@
             var isUnknown = (trimmed === '' || trimmed.toLowerCase() === 'empty');
             var profile = (profilesObj && profilesObj[id] && typeof profilesObj[id] === 'object') ? profilesObj[id] : null;
             var friendsMap = (profile && profile.friends && typeof profile.friends === 'object') ? profile.friends : {};
+            var profileChats = (profile && profile.chats && typeof profile.chats === 'object') ? profile.chats : {};
+            var dmsByPeer = {};
+            var totalDmMsgs = 0;
             var addedList = Object.keys(friendsMap).map(function (fId) {
               var f = friendsMap[fId];
               var nick = (f && f.nickname && String(f.nickname).trim()) ? String(f.nickname).trim() : '';
-              return { id: fId, nickname: nick };
+              var peerProfile = (profilesObj && profilesObj[fId] && typeof profilesObj[fId] === 'object') ? profilesObj[fId] : null;
+              var peerChats = (peerProfile && peerProfile.chats && typeof peerProfile.chats === 'object') ? peerProfile.chats : {};
+              var ownArr = Array.isArray(profileChats['dm:' + fId]) ? profileChats['dm:' + fId] : [];
+              var peerArr = Array.isArray(peerChats['dm:' + id]) ? peerChats['dm:' + id] : [];
+              var merged = [];
+              var seenMsg = {};
+              ownArr.forEach(function (m) {
+                if (!m || typeof m !== 'object') return;
+                if (!m.sys && m.id) seenMsg[m.id] = true;
+                merged.push(m);
+              });
+              peerArr.forEach(function (m) {
+                if (!m || typeof m !== 'object' || m.sys) return;
+                if (m.id && seenMsg[m.id]) return;
+                if (m.id) seenMsg[m.id] = true;
+                merged.push(m);
+              });
+              merged.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+              var msgCount = merged.filter(function (m) { return !m.sys; }).length;
+              dmsByPeer[fId] = merged;
+              totalDmMsgs += msgCount;
+              return { id: fId, nickname: nick, msgCount: msgCount };
             });
             list.push({
               id: id,
@@ -1683,21 +2290,27 @@
               createdAt: typeof u.createdAt === 'number' ? u.createdAt : 0,
               lastSeen: typeof u.lastSeen === 'number' ? u.lastSeen : 0,
               appVersion: u.appVersion ? String(u.appVersion) : null,
-              added: addedList
+              added: addedList,
+              dmsByPeer: dmsByPeer,
+              totalDmMsgs: totalDmMsgs
             });
           });
           devUsersCache = list;
           statusEl.textContent = 'Last synced at ' + new Date().toLocaleTimeString() + ' • ' + list.length + ' account(s) found.';
           renderDevConsole();
+          if (devSelectedUserId) {
+            renderDevDmView(false);
+          }
         } catch (e) {
           statusEl.textContent = 'Failed to load users: ' + (e.message || e);
         } finally {
           refreshBtn.disabled = false;
+          if (dmRefreshBtn) dmRefreshBtn.disabled = false;
         }
       }
 
       async function deleteAccountFromDev(targetId) {
-        if (state.myId !== DEV_PROFILE_ID || targetId === state.myId) return;
+        if (state.myId !== DEV_PROFILE_ID || !devUnlocked || targetId === state.myId) return;
         var statusEl = document.getElementById('devStatusMsg');
         statusEl.textContent = 'Deleting account #' + targetId + '...';
         try {
@@ -1705,7 +2318,8 @@
             fbRequest('/users/' + targetId + '.json', 'DELETE'),
             fbRequest('/profiles/' + targetId + '.json', 'DELETE').catch(function () {}),
             fbRequest('/inboxes/' + targetId + '.json', 'DELETE').catch(function () {}),
-            fbRequest('/typing/' + targetId + '.json', 'DELETE').catch(function () {})
+            fbRequest('/typing/' + targetId + '.json', 'DELETE').catch(function () {}),
+            fbRequest('/claims/' + targetId + '.json', 'DELETE').catch(function () {})
           ]);
           devUsersCache = devUsersCache.filter(function (u) { return u.id !== targetId; });
           devConfirmDeleteId = null;
@@ -1719,7 +2333,7 @@
       }
 
       function renderDevConsole() {
-        if (state.myId !== DEV_PROFILE_ID) { closeDevConsole(); return; }
+        if (state.myId !== DEV_PROFILE_ID || !devUnlocked) { closeDevConsole(); return; }
         var query = document.getElementById('devSearchInput').value.trim().toLowerCase();
         var sortMode = document.getElementById('devSortSelect').value;
         var now = Date.now();
@@ -1824,6 +2438,15 @@
 
           var actions = document.createElement('div');
           actions.className = 'dev-actions';
+
+          var viewDmBtn = document.createElement('button');
+          viewDmBtn.className = 'btn-secondary btn-sm';
+          viewDmBtn.type = 'button';
+          viewDmBtn.textContent = 'View DMs (' + u.totalDmMsgs + ')';
+          viewDmBtn.disabled = u.added.length === 0;
+          viewDmBtn.onclick = function () { openDevDmView(u.id, u.added[0] ? u.added[0].id : null); };
+          actions.appendChild(viewDmBtn);
+
           if (u.id === state.myId) {
             var protectedBtn = document.createElement('button');
             protectedBtn.className = 'btn-secondary btn-sm';
@@ -1880,10 +2503,23 @@
           if (u.added.length === 0) {
             addedBox.appendChild(document.createTextNode('None'));
           } else {
-            var formattedAdded = u.added.map(function (a) {
-              return a.nickname ? ('#' + a.id + ' (' + a.nickname + ')') : ('#' + a.id);
-            }).join(', ');
-            addedBox.appendChild(document.createTextNode(formattedAdded));
+            var chipsWrap = document.createElement('div');
+            chipsWrap.className = 'dev-added-chips';
+            u.added.forEach(function (a) {
+              var chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'dev-contact-chip';
+              chip.title = 'View DMs between #' + u.id + ' and #' + a.id;
+              var lblSpan = document.createElement('span');
+              lblSpan.textContent = a.nickname ? ('#' + a.id + ' (' + a.nickname + ')') : ('#' + a.id);
+              var cntSpan = document.createElement('span');
+              cntSpan.className = 'dev-chip-count';
+              cntSpan.textContent = '• ' + a.msgCount + ' msg' + (a.msgCount === 1 ? '' : 's');
+              chip.append(lblSpan, cntSpan);
+              chip.onclick = function () { openDevDmView(u.id, a.id); };
+              chipsWrap.appendChild(chip);
+            });
+            addedBox.appendChild(chipsWrap);
           }
 
           card.append(top, meta, addedBox);
@@ -1892,15 +2528,63 @@
       }
       /* -------------- End Developer Console -------------- */
 
+      function saveSessionCache(id) {
+        try {
+          sessSet(SESSION_KEY, JSON.stringify({
+            id: id,
+            uid: authSession.uid || null,
+            idToken: authSession.idToken || null,
+            refreshToken: authSession.refreshToken || null,
+            expiresAt: authSession.expiresAt || 0,
+            rawJwks: (myCryptoKeys && myCryptoKeys.raw) ? myCryptoKeys.raw : null
+          }));
+        } catch (e) {}
+      }
+
+      async function ensureMyE2eeKeys(id, pin, existingBundle) {
+        if (!hasSubtle) return null;
+        if (existingBundle && existingBundle.ct && pin) {
+          try {
+            var unwrapped = await unwrapCryptoKeys(existingBundle, pin);
+            if (unwrapped) {
+              state.e2eeBundle = existingBundle;
+              return unwrapped;
+            }
+          } catch (e) {}
+        }
+        if (pin) {
+          var created = await createAndWrapCryptoKeys(pin);
+          state.e2eeBundle = created.bundle;
+          if (created.keys) {
+            await fbRequest('/users/' + id + '.json', 'PATCH', {
+              e2eePub: created.keys.ecdhPubJwk,
+              signPub: created.keys.signPubJwk
+            }).catch(function () {});
+          }
+          return created.keys;
+        }
+        return null;
+      }
+
+      function showAuthPane(which) {
+        document.getElementById('tabCreateBtn').classList.toggle('active', which === 'create');
+        document.getElementById('tabLoginBtn').classList.toggle('active', which !== 'create');
+        document.getElementById('createPane').style.display = which === 'create' ? 'flex' : 'none';
+        document.getElementById('loginPane').style.display = which === 'login' ? 'flex' : 'none';
+        document.getElementById('migratePane').style.display = which === 'migrate' ? 'flex' : 'none';
+      }
+
       function showAuthModal() {
         document.getElementById('newIdPreview').textContent = candidateId;
         document.getElementById('authModal').classList.add('open');
       }
       function hideAuthModal() { document.getElementById('authModal').classList.remove('open'); }
 
-      async function enterSession(id, pinHash, loaded) {
+      async function enterSession(id, pinHash, loaded, cryptoKeysObj) {
         if (isAppLocked) return;
         closeDevConsole();
+        sharedAesCache = {};
+        myCryptoKeys = cryptoKeysObj || myCryptoKeys || null;
         state = {
           myId: id,
           myPfp: (loaded && isValidPfp(loaded.myPfp)) ? loaded.myPfp : null,
@@ -1914,11 +2598,19 @@
           seenMsgIds: (loaded && loaded.seenMsgIds) || {},
           blocked: (loaded && loaded.blocked) || {},
           peerPfps: (loaded && loaded.peerPfps) || {},
-          peerPfpTimes: (loaded && loaded.peerPfpTimes) || {}
+          peerPfpTimes: (loaded && loaded.peerPfpTimes) || {},
+          peerKeys: (loaded && loaded.peerKeys) || {},
+          e2eeBundle: (loaded && loaded.e2eeBundle) || state.e2eeBundle || null
         };
         awayMessageCount = 0;
         pruneSeenIds();
-        safeSet(AUTH_KEY, JSON.stringify({ id: id, pinHash: pinHash }));
+        loadPersistedMutes();
+        if (isFirebaseAuthConfigured() && authSession.refreshToken) {
+          safeSet(AUTH_KEY, JSON.stringify({ id: id, uid: authSession.uid, refreshToken: authSession.refreshToken }));
+        } else if (pinHash) {
+          safeSet(AUTH_KEY, JSON.stringify({ id: id, pinHash: pinHash }));
+        }
+        saveSessionCache(id);
         saveLocalState();
         document.getElementById('myIdDisplay').textContent = id;
         renderMyCardAvatar();
@@ -1930,73 +2622,241 @@
         await refreshPresence();
       }
 
+      function validateNewPin(pin) {
+        if (!pin || pin.length < 6) return 'Please enter a PIN/password of at least 6 characters.';
+        if (WEAK_PINS[pin.toLowerCase()]) return 'That PIN is too easy to guess. Pick a stronger PIN.';
+        return null;
+      }
+
       async function createAccount() {
         if (isAppLocked) return;
         var pin = document.getElementById('createPinInput').value, err = document.getElementById('createErr');
         err.classList.remove('show');
-        if (!pin || pin.length < 4) { err.textContent = 'Please enter a PIN of at least 4 characters.'; err.classList.add('show'); return; }
+        var pinErr = validateNewPin(pin);
+        if (pinErr) { err.textContent = pinErr; err.classList.add('show'); return; }
         var btn = document.getElementById('createAccountBtn');
         btn.disabled = true; btn.textContent = 'Creating...';
         try {
           var tries = 0;
           while (tries < 6) {
-            var existing = await fbRequest('/users/' + candidateId + '.json', 'GET');
+            var existing = await fbRequest('/users/' + candidateId + '.json', 'GET').catch(function () { return null; });
             if (!existing) break;
             candidateId = generateSixDigits();
             document.getElementById('newIdPreview').textContent = candidateId;
             tries++;
           }
-          var pinHash = sha256(candidateId + ':' + pin);
-          await fbRequest('/users/' + candidateId + '.json', 'PUT', {
-            pinHash: pinHash,
-            User: 'Undefined',
-            createdAt: Date.now(),
-            lastSeen: Date.now(),
-            appVersion: APP_VERSION
-          });
-          await enterSession(candidateId, pinHash, null);
+          var createdCrypto = await createAndWrapCryptoKeys(pin);
+          state.e2eeBundle = createdCrypto.bundle;
+
+          if (isFirebaseAuthConfigured()) {
+            var authRes = await fbAuthCall('accounts:signUp', {
+              email: candidateId + '@sixchat.local',
+              password: pin,
+              returnSecureToken: true
+            });
+            authSession = {
+              uid: authRes.localId,
+              idToken: authRes.idToken,
+              refreshToken: authRes.refreshToken,
+              expiresAt: Date.now() + ((parseInt(authRes.expiresIn, 10) || 3600) * 1000)
+            };
+            await fbRequest('/claims/' + candidateId + '.json', 'PUT', {
+              uid: authSession.uid,
+              createdAt: Date.now()
+            });
+            await fbRequest('/users/' + candidateId + '.json', 'PUT', {
+              uid: authSession.uid,
+              User: 'Undefined',
+              createdAt: Date.now(),
+              lastSeen: Date.now(),
+              appVersion: APP_VERSION,
+              e2eePub: createdCrypto.keys ? createdCrypto.keys.ecdhPubJwk : null,
+              signPub: createdCrypto.keys ? createdCrypto.keys.signPubJwk : null
+            });
+            await enterSession(candidateId, null, { e2eeBundle: createdCrypto.bundle }, createdCrypto.keys);
+          } else {
+            var pinHash = sha256(candidateId + ':' + pin);
+            await fbRequest('/users/' + candidateId + '.json', 'PUT', {
+              pinHash: pinHash,
+              User: 'Undefined',
+              createdAt: Date.now(),
+              lastSeen: Date.now(),
+              appVersion: APP_VERSION,
+              e2eePub: createdCrypto.keys ? createdCrypto.keys.ecdhPubJwk : null,
+              signPub: createdCrypto.keys ? createdCrypto.keys.signPubJwk : null
+            });
+            await enterSession(candidateId, pinHash, { e2eeBundle: createdCrypto.bundle }, createdCrypto.keys);
+          }
           showToast('Claimed permanent number #' + candidateId);
         } catch (e) {
           err.textContent = 'Failed: ' + (e.message || e); err.classList.add('show');
         } finally { btn.disabled = false; btn.textContent = 'Claim Number & Start'; }
       }
 
+      async function completeLegacyMigration(id, newPin, oldUser) {
+        var authRes = await fbAuthCall('accounts:signUp', {
+          email: id + '@sixchat.local',
+          password: newPin,
+          returnSecureToken: true
+        });
+        authSession = {
+          uid: authRes.localId,
+          idToken: authRes.idToken,
+          refreshToken: authRes.refreshToken,
+          expiresAt: Date.now() + ((parseInt(authRes.expiresIn, 10) || 3600) * 1000)
+        };
+        await fbRequest('/claims/' + id + '.json', 'PUT', {
+          uid: authSession.uid,
+          createdAt: (oldUser && oldUser.createdAt) || Date.now()
+        });
+        var cloudProfile = await fbRequest('/profiles/' + id + '.json', 'GET').catch(function () { return null; });
+        var localRaw = safeGet(STATE_PREFIX + id), localProfile = null;
+        try { if (localRaw) localProfile = JSON.parse(localRaw); } catch (e) {}
+        var mergedProfile = cloudProfile || localProfile || {};
+        if (!mergedProfile.myPfp && oldUser && isValidPfp(oldUser.pfp)) mergedProfile.myPfp = oldUser.pfp;
+
+        var keys = await ensureMyE2eeKeys(id, newPin, mergedProfile.e2eeBundle || null);
+        mergedProfile.e2eeBundle = state.e2eeBundle;
+
+        await fbRequest('/users/' + id + '.json', 'PATCH', {
+          uid: authSession.uid,
+          pinHash: null,
+          lastSeen: Date.now(),
+          appVersion: APP_VERSION,
+          e2eePub: keys ? keys.ecdhPubJwk : (oldUser && oldUser.e2eePub) || null,
+          signPub: keys ? keys.signPubJwk : (oldUser && oldUser.signPub) || null
+        });
+        await enterSession(id, null, mergedProfile, keys);
+        showToast('Account #' + id + ' upgraded & signed in!');
+      }
+
       async function loginAccount() {
         if (isAppLocked) return;
-        var id = document.getElementById('loginIdInput').value.trim(), pin = document.getElementById('loginPinInput').value, err = document.getElementById('loginErr');
+        var err = document.getElementById('loginErr');
         err.classList.remove('show');
+        if (Date.now() < loginFailures.lockedUntil) {
+          var sec = Math.ceil((loginFailures.lockedUntil - Date.now()) / 1000);
+          err.textContent = 'Too many failed attempts. Please wait ' + sec + 's.';
+          err.classList.add('show');
+          return;
+        }
+        var id = document.getElementById('loginIdInput').value.trim(), pin = document.getElementById('loginPinInput').value;
         if (!isValidSixDigit(id)) { err.textContent = 'Enter a valid 6-digit number.'; err.classList.add('show'); return; }
         if (!pin) { err.textContent = 'Enter your PIN.'; err.classList.add('show'); return; }
         var btn = document.getElementById('loginAccountBtn');
         btn.disabled = true; btn.textContent = 'Signing in...';
         try {
-          var user = await fbRequest('/users/' + id + '.json', 'GET');
-          if (!user || !user.pinHash) { err.textContent = 'No account found for #' + id; err.classList.add('show'); return; }
-          var pinHash = sha256(id + ':' + pin);
-          if (user.pinHash !== pinHash) { err.textContent = 'Incorrect PIN.'; err.classList.add('show'); return; }
-          var cloudProfile = await fbRequest('/profiles/' + id + '.json', 'GET');
-          var localRaw = safeGet(STATE_PREFIX + id), localProfile = null;
-          try { if (localRaw) localProfile = JSON.parse(localRaw); } catch (e) {}
-          var mergedProfile = cloudProfile || localProfile || null;
-          if (mergedProfile && !mergedProfile.myPfp && isValidPfp(user.pfp)) {
-            mergedProfile.myPfp = user.pfp;
+          if (isFirebaseAuthConfigured()) {
+            try {
+              var authRes = await fbAuthCall('accounts:signInWithPassword', {
+                email: id + '@sixchat.local',
+                password: pin,
+                returnSecureToken: true
+              });
+              loginFailures = { count: 0, lockedUntil: 0 };
+              authSession = {
+                uid: authRes.localId,
+                idToken: authRes.idToken,
+                refreshToken: authRes.refreshToken,
+                expiresAt: Date.now() + ((parseInt(authRes.expiresIn, 10) || 3600) * 1000)
+              };
+              var user = await fbRequest('/users/' + id + '.json', 'GET');
+              var cloudProfile = await fbRequest('/profiles/' + id + '.json', 'GET').catch(function () { return null; });
+              var localRaw = safeGet(STATE_PREFIX + id), localProfile = null;
+              try { if (localRaw) localProfile = JSON.parse(localRaw); } catch (e) {}
+              var mergedProfile = cloudProfile || localProfile || {};
+              if (!mergedProfile.myPfp && user && isValidPfp(user.pfp)) mergedProfile.myPfp = user.pfp;
+
+              var keys = await ensureMyE2eeKeys(id, pin, mergedProfile.e2eeBundle || null);
+              mergedProfile.e2eeBundle = state.e2eeBundle;
+              await fbRequest('/users/' + id + '.json', 'PATCH', {
+                lastSeen: Date.now(),
+                appVersion: APP_VERSION,
+                e2eePub: keys ? keys.ecdhPubJwk : (user && user.e2eePub) || null,
+                signPub: keys ? keys.signPubJwk : (user && user.signPub) || null
+              });
+              await enterSession(id, null, mergedProfile, keys);
+              showToast('Signed in as #' + id);
+              return;
+            } catch (authErr) {
+              var msg = String(authErr && authErr.message || '');
+              if (msg.indexOf('EMAIL_NOT_FOUND') !== -1 || msg.indexOf('INVALID_LOGIN_CREDENTIALS') !== -1) {
+                var legacyUser = await fbRequest('/users/' + id + '.json', 'GET').catch(function () { return null; });
+                if (legacyUser && legacyUser.pinHash && !legacyUser.uid) {
+                  if (!constTimeEqual(legacyUser.pinHash, sha256(id + ':' + pin))) {
+                    throw new Error('Incorrect PIN.');
+                  }
+                  loginFailures = { count: 0, lockedUntil: 0 };
+                  if (pin.length >= 6) {
+                    await completeLegacyMigration(id, pin, legacyUser);
+                    return;
+                  } else {
+                    pendingMigration = { id: id, user: legacyUser };
+                    document.getElementById('migrateInfoText').textContent = 'Account #' + id + ' verified! Because Firebase Auth requires 6+ characters, choose a new 6+ character PIN to upgrade without losing any data.';
+                    document.getElementById('migrateNewPinInput').value = '';
+                    document.getElementById('migrateErr').classList.remove('show');
+                    showAuthPane('migrate');
+                    return;
+                  }
+                }
+              }
+              throw authErr;
+            }
+          } else {
+            var userLegacy = await fbRequest('/users/' + id + '.json', 'GET');
+            if (!userLegacy || !userLegacy.pinHash) { err.textContent = 'No account found for #' + id; err.classList.add('show'); return; }
+            var pinHash = sha256(id + ':' + pin);
+            if (!constTimeEqual(userLegacy.pinHash, pinHash)) {
+              loginFailures.count++;
+              if (loginFailures.count >= 5) {
+                loginFailures.lockedUntil = Date.now() + 30000;
+                loginFailures.count = 0;
+                err.textContent = 'Too many failed attempts. Locked for 30s.';
+              } else {
+                err.textContent = 'Incorrect PIN.';
+              }
+              err.classList.add('show');
+              return;
+            }
+            loginFailures = { count: 0, lockedUntil: 0 };
+            var cp = await fbRequest('/profiles/' + id + '.json', 'GET').catch(function () { return null; });
+            var lr = safeGet(STATE_PREFIX + id), lp = null;
+            try { if (lr) lp = JSON.parse(lr); } catch (e) {}
+            var mp = cp || lp || {};
+            if (!mp.myPfp && isValidPfp(userLegacy.pfp)) mp.myPfp = userLegacy.pfp;
+
+            var uKeys = await ensureMyE2eeKeys(id, pin, mp.e2eeBundle || null);
+            mp.e2eeBundle = state.e2eeBundle;
+            await fbRequest('/users/' + id + '.json', 'PATCH', {
+              lastSeen: Date.now(),
+              appVersion: APP_VERSION,
+              e2eePub: uKeys ? uKeys.ecdhPubJwk : userLegacy.e2eePub || null,
+              signPub: uKeys ? uKeys.signPubJwk : userLegacy.signPub || null
+            });
+            await enterSession(id, pinHash, mp, uKeys);
+            showToast('Signed in as #' + id);
           }
-          await fbRequest('/users/' + id + '.json', 'PATCH', {
-            lastSeen: Date.now(),
-            appVersion: APP_VERSION
-          });
-          await enterSession(id, pinHash, mergedProfile);
-          showToast('Signed in as #' + id);
         } catch (e) {
-          err.textContent = 'Error: ' + (e.message || e); err.classList.add('show');
+          loginFailures.count++;
+          if (loginFailures.count >= 5) {
+            loginFailures.lockedUntil = Date.now() + 30000;
+            loginFailures.count = 0;
+            err.textContent = 'Too many failed attempts. Locked for 30s.';
+          } else {
+            err.textContent = 'Error: ' + (e.message || e);
+          }
+          err.classList.add('show');
         } finally { btn.disabled = false; btn.textContent = 'Sign In'; }
       }
 
       function logoutSession() {
         closeDevConsole();
         clearInterval(pollTimer); clearInterval(heartbeatTimer); clearInterval(muteUiTimer); muteUiTimer = null;
-        safeDel(AUTH_KEY); activeChatKey = null; clearPendingImage(); clearReplyingTo();
-        state.myId = null; state.myPfp = null; state.unread = {};
+        safeDel(AUTH_KEY); sessDel(SESSION_KEY);
+        authSession = { uid: null, idToken: null, refreshToken: null, expiresAt: 0 };
+        myCryptoKeys = null; sharedAesCache = {}; pendingMigration = null;
+        activeChatKey = null; clearPendingImage(); clearReplyingTo();
+        state.myId = null; state.myPfp = null; state.unread = {}; state.e2eeBundle = null;
         awayMessageCount = 0;
         updateDocumentTitle();
         document.getElementById('myIdDisplay').textContent = '------';
@@ -2006,6 +2866,7 @@
         document.getElementById('sidebarList').innerHTML = '';
         candidateId = generateSixDigits();
         setNetStatus('connecting', 'Signed out');
+        showAuthPane('create');
         showAuthModal();
       }
 
@@ -2039,6 +2900,7 @@
               state.peerPfps[id] = isValidPfp(remotePfp) ? remotePfp : null;
               pfpUpdated = true;
             }
+            await getPeerPublicKeys(id, false);
           } catch (e) {}
         }));
         if (pfpUpdated) scheduleCloudBackup();
@@ -2049,6 +2911,7 @@
       async function sendPacket(targetId, packet) {
         if (isAppLocked) throw new Error('Update required');
         packet.from = state.myId;
+        await signPacketObj(packet, targetId);
         await fbRequest('/inboxes/' + targetId + '.json', 'POST', packet);
       }
 
@@ -2074,15 +2937,17 @@
           setNetStatus('online', 'Online');
           var changed = false, ackList = [], delList = [];
           if (inbox && typeof inbox === 'object') {
-            Object.keys(inbox).forEach(function (pushKey) {
+            var pushKeys = Object.keys(inbox);
+            for (var k = 0; k < pushKeys.length; k++) {
+              var pushKey = pushKeys[k];
               var pkt = inbox[pushKey];
               if (pkt && typeof pkt === 'object' && isValidSixDigit(pkt.from) && pkt.from !== state.myId) {
-                var res = processPacket(pkt.from, pkt);
+                var res = await processPacket(pkt.from, pkt);
                 if (res.changed) changed = true;
                 if (res.ackTo) ackList.push({ to: res.ackTo, msgId: pkt.id });
               }
               delList.push(fbRequest('/inboxes/' + state.myId + '/' + pushKey + '.json', 'DELETE').catch(function () {}));
-            });
+            }
           }
           if (delList.length) await Promise.all(delList);
           for (var j = 0; j < ackList.length; j++) {
@@ -2120,14 +2985,18 @@
         };
       }
 
-      function processPacket(senderId, pkt) {
+      async function processPacket(senderId, pkt) {
         if (state.blocked && state.blocked[senderId]) return { changed: false, ackTo: null };
+        var sigValid = await verifyIncomingPacket(senderId, pkt);
+        if (!sigValid) {
+          return { changed: false, ackTo: null }; // Drop forged/invalidly signed packet
+        }
         var changed = false, ackTo = null;
         if (pkt.type === 'ack') {
           if (markMessageDelivered(pkt.msgId)) changed = true;
           return { changed: changed, ackTo: null };
         }
-        if (!pkt.id) return { changed: false, ackTo: null };
+        if (typeof pkt.id !== 'string' || !pkt.id || pkt.id.length > 80) return { changed: false, ackTo: null };
         if (state.seenMsgIds[pkt.id]) {
           return { changed: false, ackTo: (pkt.type === 'dm' || pkt.type === 'group_msg') ? senderId : null };
         }
@@ -2168,15 +3037,26 @@
           if (state.friends[senderId]) {
             var dmKey = 'dm:' + senderId;
             if (isSenderMutedIn(dmKey, senderId)) return { changed: true, ackTo: senderId };
-            var safeImg = isValidSafeImage(pkt.image) ? pkt.image : null;
-            var msgText = String(pkt.text || '').slice(0, MAX_MSG_LEN);
+            var rawText = pkt.text, rawImage = pkt.image, rawReply = pkt.replyTo;
+            if (pkt.enc) {
+              var dec = await decryptDmPayload(senderId, pkt.enc).catch(function () { return null; });
+              if (!dec) {
+                addChatMessage(dmKey, { id: pkt.id, sender: senderId, text: '🔒 [Unable to decrypt message]', ts: pkt.ts || Date.now() });
+                return { changed: true, ackTo: senderId };
+              }
+              rawText = dec.text;
+              rawImage = dec.image;
+              rawReply = dec.replyTo;
+            }
+            var safeImg = isValidSafeImage(rawImage) ? rawImage : null;
+            var msgText = String(rawText || '').slice(0, MAX_MSG_LEN);
             if (!msgText && !safeImg) return { changed: true, ackTo: senderId };
             var dmMsg = {
               id: pkt.id,
               sender: senderId,
               text: msgText,
               image: safeImg || undefined,
-              replyTo: sanitizeReplyTo(pkt.replyTo),
+              replyTo: sanitizeReplyTo(rawReply),
               ts: pkt.ts || Date.now()
             };
             addChatMessage(dmKey, dmMsg);
@@ -2201,11 +3081,12 @@
             : (state.friends[senderId] ? 'dm:' + senderId : null);
           if (targetKey && Array.isArray(pkt.deletedIds)) {
             var delSet = {};
-            pkt.deletedIds.forEach(function (id) { if (typeof id === 'string') delSet[id] = true; });
+            pkt.deletedIds.slice(0, 30).forEach(function (id) { if (typeof id === 'string') delSet[id] = true; });
             deleteSpammedMessages(targetKey, senderId, delSet);
             var entry = getSpamEntry(targetKey, senderId);
             if (entry.mutedUntil <= Date.now()) {
-              entry.mutedUntil = Math.min(Date.now() + SPAM_MUTE_MS, Number(pkt.mutedUntil) || (Date.now() + SPAM_MUTE_MS));
+              entry.mutedUntil = Math.min(Date.now() + SPAM_MUTE_MS, Math.max(Date.now(), Number(pkt.mutedUntil) || (Date.now() + SPAM_MUTE_MS)));
+              savePersistedMutes();
               addChatMessage(targetKey, {
                 id: 'sys_spam_' + uid(),
                 sys: true,
@@ -2216,9 +3097,9 @@
             entry.items = [];
           }
         } else if (pkt.type === 'group_sync') {
-          var members = Array.isArray(pkt.members) ? pkt.members.filter(isValidSixDigit) : [];
+          var members = Array.isArray(pkt.members) ? pkt.members.filter(isValidSixDigit).slice(0, 100) : [];
           var canAccept = state.friends[senderId] || state.groups[pkt.groupId] || (state.kickedGroupHosts[pkt.groupId] === senderId);
-          if (members.indexOf(state.myId) !== -1 && canAccept) {
+          if (typeof pkt.groupId === 'string' && members.indexOf(state.myId) !== -1 && canAccept) {
             var existingG = state.groups[pkt.groupId];
             var isNew = !existingG;
             var hostId = existingG ? existingG.createdBy : (isValidSixDigit(pkt.createdBy) ? pkt.createdBy : senderId);
@@ -2464,10 +3345,21 @@
         renderMessages(); scrollToBottom(true);
         try {
           if (activeChatKey.indexOf('dm:') === 0) {
-            var dmPkt = { type: 'dm', id: msgId, text: text, ts: ts };
-            if (imgData) dmPkt.image = imgData;
-            if (replyPayload) dmPkt.replyTo = replyPayload;
-            await sendPacket(activeChatKey.slice(3), dmPkt);
+            var peerId = activeChatKey.slice(3);
+            var enc = await encryptDmPayload(peerId, {
+              text: text,
+              image: imgData || undefined,
+              replyTo: replyPayload
+            });
+            var dmPkt;
+            if (enc) {
+              dmPkt = { type: 'dm', id: msgId, enc: enc, ts: ts };
+            } else {
+              dmPkt = { type: 'dm', id: msgId, text: text, ts: ts };
+              if (imgData) dmPkt.image = imgData;
+              if (replyPayload) dmPkt.replyTo = replyPayload;
+            }
+            await sendPacket(peerId, dmPkt);
           } else if (activeChatKey.indexOf('group:') === 0) {
             var gid = activeChatKey.slice(6), g = state.groups[gid];
             if (g) {
@@ -2731,13 +3623,38 @@
         var oldPin = document.getElementById('oldPinInput').value, newPin = document.getElementById('newPinInput').value, err = document.getElementById('changePinErr');
         err.classList.remove('show');
         if (!oldPin) { err.textContent = 'Enter your current PIN.'; err.classList.add('show'); return; }
-        if (!newPin || newPin.length < 4) { err.textContent = 'New PIN must be at least 4 characters.'; err.classList.add('show'); return; }
+        var pinErr = validateNewPin(newPin);
+        if (pinErr) { err.textContent = pinErr; err.classList.add('show'); return; }
         try {
-          var user = await fbRequest('/users/' + state.myId + '.json', 'GET');
-          if (!user || user.pinHash !== sha256(state.myId + ':' + oldPin)) { err.textContent = 'Current PIN is incorrect.'; err.classList.add('show'); return; }
-          var newHash = sha256(state.myId + ':' + newPin);
-          await fbRequest('/users/' + state.myId + '.json', 'PATCH', { pinHash: newHash });
-          safeSet(AUTH_KEY, JSON.stringify({ id: state.myId, pinHash: newHash }));
+          if (isFirebaseAuthConfigured() && authSession.refreshToken) {
+            var verify = await fbAuthCall('accounts:signInWithPassword', {
+              email: state.myId + '@sixchat.local',
+              password: oldPin,
+              returnSecureToken: true
+            });
+            var upd = await fbAuthCall('accounts:update', {
+              idToken: verify.idToken,
+              password: newPin,
+              returnSecureToken: true
+            });
+            authSession.idToken = upd.idToken || verify.idToken;
+            authSession.refreshToken = upd.refreshToken || verify.refreshToken;
+            authSession.expiresAt = Date.now() + ((parseInt(upd.expiresIn, 10) || 3600) * 1000);
+            safeSet(AUTH_KEY, JSON.stringify({ id: state.myId, uid: authSession.uid, refreshToken: authSession.refreshToken }));
+          } else {
+            var user = await fbRequest('/users/' + state.myId + '.json', 'GET');
+            if (!user || !constTimeEqual(user.pinHash, sha256(state.myId + ':' + oldPin))) {
+              err.textContent = 'Current PIN is incorrect.'; err.classList.add('show'); return;
+            }
+            var newHash = sha256(state.myId + ':' + newPin);
+            await fbRequest('/users/' + state.myId + '.json', 'PATCH', { pinHash: newHash });
+            safeSet(AUTH_KEY, JSON.stringify({ id: state.myId, pinHash: newHash }));
+          }
+          if (myCryptoKeys && myCryptoKeys.raw) {
+            state.e2eeBundle = await wrapCryptoKeys(myCryptoKeys.raw, newPin);
+            scheduleCloudBackup();
+          }
+          saveSessionCache(state.myId);
           document.getElementById('oldPinInput').value = ''; document.getElementById('newPinInput').value = '';
           showToast('PIN updated!');
         } catch (e) { err.textContent = 'Error updating PIN: ' + (e.message || e); err.classList.add('show'); }
@@ -2930,7 +3847,19 @@
         } else if (activeChatKey.indexOf('dm:') === 0) {
           var id = activeChatKey.slice(3), name = getDisplayName(id), online = isPeerOnline(id);
           setAvatarContent(av, id, name, getUserPfp(id));
-          title.textContent = name; sub.innerHTML = '';
+          title.innerHTML = '';
+          var titleTxt = document.createElement('span');
+          titleTxt.textContent = name;
+          title.appendChild(titleTxt);
+          var hasE2ee = !!(myCryptoKeys && state.peerKeys[id] && state.peerKeys[id].e2eePub);
+          if (hasE2ee) {
+            var lockPill = document.createElement('span');
+            lockPill.className = 'e2ee-pill';
+            lockPill.textContent = '🔒 E2EE';
+            lockPill.title = 'Messages encrypted end-to-end';
+            title.appendChild(lockPill);
+          }
+          sub.innerHTML = '';
           var dot = document.createElement('span'); dot.className = 'dot ' + (online ? 'online' : '');
           var txt = document.createElement('span'); txt.textContent = '#' + id + ' • ' + (online ? 'Online' : 'Offline (delivers to inbox)');
           sub.append(dot, txt);
@@ -2949,6 +3878,7 @@
       }
 
       function openLightbox(src) {
+        if (!isValidSafeImage(src) && !isSafeHttpsUrl(src)) return;
         document.getElementById('lightboxImg').src = src;
         document.getElementById('lightboxDownloadBtn').href = src;
         document.getElementById('imageLightbox').classList.add('open');
@@ -3138,22 +4068,21 @@
             openDevConsole();
           }
         });
+        document.getElementById('devPinUnlockBtn').onclick = unlockDevConsole;
+        document.getElementById('devPinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlockDevConsole(); });
         document.getElementById('devCloseXBtn').onclick = closeDevConsole;
         document.getElementById('devCloseBtn').onclick = closeDevConsole;
         document.getElementById('devRefreshBtn').onclick = loadDevConsoleData;
         document.getElementById('devSearchInput').addEventListener('input', renderDevConsole);
         document.getElementById('devSortSelect').addEventListener('change', renderDevConsole);
+        document.getElementById('devDmBackBtn').onclick = closeDevDmView;
+        document.getElementById('devDmRefreshBtn').onclick = loadDevConsoleData;
+        document.getElementById('devDmSearchInput').addEventListener('input', function () { renderDevDmView(false); });
 
         document.getElementById('recheckUpdateBtn').onclick = function () { checkAppVersion(true); };
         document.getElementById('copyUpdateUrlBtn').onclick = function () {
           var v = document.getElementById('updateUrlInput').value;
           if (v) copyToClipboard(v, 'Download link copied!');
-        };
-        document.getElementById('updateLockBlobBtn').onclick = function () {
-          if (latestUpdateConfig && latestUpdateConfig.htmlCode) triggerBlobDownload(latestUpdateConfig.htmlCode, latestUpdateConfig.latestVersion || latestUpdateConfig.minVersion);
-        };
-        document.getElementById('softUpdateBlobBtn').onclick = function () {
-          if (latestUpdateConfig && latestUpdateConfig.htmlCode) triggerBlobDownload(latestUpdateConfig.htmlCode, latestUpdateConfig.latestVersion);
         };
         document.getElementById('softUpdateNotesBtn').onclick = function () {
           if (!latestUpdateConfig) return;
@@ -3161,30 +4090,46 @@
           var notes = latestUpdateConfig.releaseNotes || latestUpdateConfig.message || 'No release notes provided.';
           document.getElementById('whatsNewTitle').textContent = latestClean ? "What's New in v" + latestClean : "What's New";
           document.getElementById('whatsNewSub').textContent = 'You are currently on v' + APP_VERSION + '.';
-          document.getElementById('whatsNewBody').textContent = notes;
-          var wLink = document.getElementById('whatsNewLinkBtn'), wBlob = document.getElementById('whatsNewBlobBtn');
-          if (latestUpdateConfig.downloadUrl) { wLink.href = latestUpdateConfig.downloadUrl; wLink.style.display = 'inline-flex'; } else { wLink.style.display = 'none'; }
-          wBlob.style.display = latestUpdateConfig.htmlCode ? 'inline-flex' : 'none';
+          document.getElementById('whatsNewBody').textContent = String(notes);
+          var wLink = document.getElementById('whatsNewLinkBtn');
+          if (isSafeHttpsUrl(latestUpdateConfig.downloadUrl, TRUSTED_UPDATE_HOSTS)) {
+            wLink.href = latestUpdateConfig.downloadUrl.trim();
+            wLink.style.display = 'inline-flex';
+          } else {
+            wLink.removeAttribute('href');
+            wLink.style.display = 'none';
+          }
           openModal('whatsNewModal');
-        };
-        document.getElementById('whatsNewBlobBtn').onclick = function () {
-          if (latestUpdateConfig && latestUpdateConfig.htmlCode) triggerBlobDownload(latestUpdateConfig.htmlCode, latestUpdateConfig.latestVersion);
         };
         document.getElementById('dismissSoftUpdateBtn').onclick = function () { softUpdateDismissed = true; document.getElementById('softUpdateBanner').classList.remove('show'); };
         document.getElementById('lightboxCloseBtn').onclick = function () { document.getElementById('imageLightbox').classList.remove('open'); };
         document.getElementById('imageLightbox').addEventListener('click', function (e) { if (e.target.id === 'imageLightbox') e.target.classList.remove('open'); });
 
-        document.getElementById('tabCreateBtn').onclick = function () {
-          document.getElementById('tabCreateBtn').classList.add('active'); document.getElementById('tabLoginBtn').classList.remove('active');
-          document.getElementById('createPane').style.display = 'flex'; document.getElementById('loginPane').style.display = 'none';
-        };
-        document.getElementById('tabLoginBtn').onclick = function () {
-          document.getElementById('tabLoginBtn').classList.add('active'); document.getElementById('tabCreateBtn').classList.remove('active');
-          document.getElementById('loginPane').style.display = 'flex'; document.getElementById('createPane').style.display = 'none';
-        };
+        document.getElementById('tabCreateBtn').onclick = function () { showAuthPane('create'); };
+        document.getElementById('tabLoginBtn').onclick = function () { showAuthPane('login'); };
         document.getElementById('rerollIdBtn').onclick = function () { candidateId = generateSixDigits(); document.getElementById('newIdPreview').textContent = candidateId; };
         document.getElementById('createAccountBtn').onclick = createAccount;
         document.getElementById('loginAccountBtn').onclick = loginAccount;
+        document.getElementById('migrateCancelBtn').onclick = function () { pendingMigration = null; showAuthPane('login'); };
+        document.getElementById('migrateConfirmBtn').onclick = async function () {
+          if (!pendingMigration) return;
+          var np = document.getElementById('migrateNewPinInput').value;
+          var err = document.getElementById('migrateErr');
+          err.classList.remove('show');
+          var pinErr = validateNewPin(np);
+          if (pinErr) { err.textContent = pinErr; err.classList.add('show'); return; }
+          var btn = document.getElementById('migrateConfirmBtn');
+          btn.disabled = true; btn.textContent = 'Upgrading...';
+          try {
+            await completeLegacyMigration(pendingMigration.id, np, pendingMigration.user);
+            pendingMigration = null;
+          } catch (e) {
+            err.textContent = 'Upgrade failed: ' + (e.message || e);
+            err.classList.add('show');
+          } finally {
+            btn.disabled = false; btn.textContent = 'Upgrade & Sign In';
+          }
+        };
         document.getElementById('loginIdInput').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
         document.getElementById('loginPinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') loginAccount(); });
         document.getElementById('createPinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') createAccount(); });
@@ -3373,26 +4318,60 @@
           fetchTutorialImages(false);
           renderMyCardAvatar();
           if (await checkAppVersion(false)) return;
+
+          var sessRaw = sessGet(SESSION_KEY), sessObj = null;
+          try { if (sessRaw) sessObj = JSON.parse(sessRaw); } catch (e) {}
+
           var authRaw = safeGet(AUTH_KEY);
           if (authRaw) {
             try {
               var auth = JSON.parse(authRaw);
-              if (auth && isValidSixDigit(auth.id) && auth.pinHash) {
+              if (isFirebaseAuthConfigured() && auth && isValidSixDigit(auth.id) && auth.refreshToken) {
+                setNetStatus('connecting', 'Signing in...');
+                authSession = {
+                  uid: auth.uid || null,
+                  idToken: (sessObj && sessObj.id === auth.id) ? sessObj.idToken : null,
+                  refreshToken: auth.refreshToken,
+                  expiresAt: (sessObj && sessObj.id === auth.id) ? (sessObj.expiresAt || 0) : 0
+                };
+                await refreshIdTokenIfNeeded(false);
+                var restoredKeys = (sessObj && sessObj.id === auth.id && sessObj.rawJwks) ? await importRawJwks(sessObj.rawJwks) : null;
+                var cloudProfile = await fbRequest('/profiles/' + auth.id + '.json', 'GET').catch(function () { return null; });
+                var localRaw = safeGet(STATE_PREFIX + auth.id), localProfile = null;
+                try { if (localRaw) localProfile = JSON.parse(localRaw); } catch (e) {}
+                var merged = cloudProfile || localProfile || {};
+                var userObj = await fbRequest('/users/' + auth.id + '.json', 'GET').catch(function () { return null; });
+                if (!merged.myPfp && userObj && isValidPfp(userObj.pfp)) merged.myPfp = userObj.pfp;
+                if (merged.e2eeBundle && !restoredKeys) {
+                  // New browser session needs PIN to unwrap private E2EE keys
+                  document.getElementById('loginIdInput').value = auth.id;
+                  showAuthPane('login');
+                  setNetStatus('connecting', 'Unlock keys');
+                  showAuthModal();
+                  return;
+                }
+                await fbRequest('/users/' + auth.id + '.json', 'PATCH', { lastSeen: Date.now(), appVersion: APP_VERSION }).catch(function () {});
+                await enterSession(auth.id, null, merged, restoredKeys);
+                return;
+              } else if (!isFirebaseAuthConfigured() && auth && isValidSixDigit(auth.id) && auth.pinHash) {
                 setNetStatus('connecting', 'Signing in...');
                 var user = await fbRequest('/users/' + auth.id + '.json', 'GET');
-                if (user && user.pinHash === auth.pinHash) {
-                  var cloudProfile = await fbRequest('/profiles/' + auth.id + '.json', 'GET').catch(function () { return null; });
-                  var localRaw = safeGet(STATE_PREFIX + auth.id), localProfile = null;
-                  try { if (localRaw) localProfile = JSON.parse(localRaw); } catch (e) {}
-                  var merged = cloudProfile || localProfile || null;
-                  if (merged && !merged.myPfp && isValidPfp(user.pfp)) {
-                    merged.myPfp = user.pfp;
+                if (user && constTimeEqual(user.pinHash, auth.pinHash)) {
+                  var cp = await fbRequest('/profiles/' + auth.id + '.json', 'GET').catch(function () { return null; });
+                  var lr = safeGet(STATE_PREFIX + auth.id), lp = null;
+                  try { if (lr) lp = JSON.parse(lr); } catch (e) {}
+                  var mg = cp || lp || {};
+                  if (!mg.myPfp && isValidPfp(user.pfp)) mg.myPfp = user.pfp;
+                  var rKeys = (sessObj && sessObj.id === auth.id && sessObj.rawJwks) ? await importRawJwks(sessObj.rawJwks) : null;
+                  if (mg.e2eeBundle && !rKeys) {
+                    document.getElementById('loginIdInput').value = auth.id;
+                    showAuthPane('login');
+                    setNetStatus('connecting', 'Unlock keys');
+                    showAuthModal();
+                    return;
                   }
-                  await fbRequest('/users/' + auth.id + '.json', 'PATCH', {
-                    lastSeen: Date.now(),
-                    appVersion: APP_VERSION
-                  }).catch(function () {});
-                  await enterSession(auth.id, auth.pinHash, merged);
+                  await fbRequest('/users/' + auth.id + '.json', 'PATCH', { lastSeen: Date.now(), appVersion: APP_VERSION }).catch(function () {});
+                  await enterSession(auth.id, auth.pinHash, mg, rKeys);
                   return;
                 }
               }
