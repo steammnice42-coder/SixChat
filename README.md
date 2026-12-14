@@ -1,4 +1,4 @@
-[SixChat_2.7.0.html](https://github.com/user-attachments/files/36308572/SixChat_2.7.0.html)
+[SixChat_2.7.0.html](https://github.com/user-attachments/files/36309395/SixChat_2.7.0.html)
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -431,7 +431,7 @@
           <strong>+ Add Number</strong>. Chat, send photos &amp; videos, pin messages, and make voice or video calls in DMs.
         </p>
         <div class="tip-box">
-          <strong>Tips:</strong> Click 📞 or 📹 in any DM to call. Pin important messages (both users in DMs, or the owner in groups). Drag &amp; drop photos or videos (&lt;3 MB) straight into chat.
+          <strong>Tips:</strong> Click 📞 or 📹 in any DM to call. Pin important messages (both users in DMs, or the owner in groups). Drag &amp; drop photos or videos (&lt;500 MB) straight into chat.
         </div>
       </div>
 
@@ -480,7 +480,7 @@
         <div class="composer" id="composerBar">
           <button class="icon-btn" id="emojiToggleBtn" title="Emoji" type="button">😊</button>
           <button class="icon-btn" id="imageAttachBtn" title="Send Image" type="button">📷</button>
-          <button class="icon-btn" id="videoAttachBtn" title="Send Video (&lt;3 MB)" type="button">🎥</button>
+          <button class="icon-btn" id="videoAttachBtn" title="Send Video (&lt;500 MB)" type="button">🎥</button>
           <input type="file" id="imageFileInput" accept="image/*" style="display:none;" />
           <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/*" style="display:none;" />
           <div class="emoji-popover" id="emojiPopover"></div>
@@ -976,7 +976,7 @@
       var MUTE_PREFIX = 'sixchat_mutes_v1_';
       var SOUND_KEY = 'sixchat_sound_v1';
       var MAX_MSG_LEN = 2000;
-      var MAX_VIDEO_BYTES = 3 * 1024 * 1024;
+      var MAX_VIDEO_BYTES = 500 * 1024 * 1024;
       var SPAM_MSG_THRESHOLD = 8;
       var SPAM_WINDOW_MS = 8000;
       var SPAM_MUTE_MS = 10000;
@@ -1547,7 +1547,7 @@
       function uid() { return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9); }
       function isValidSixDigit(id) { return typeof id === 'string' && /^\d{6}$/.test(id); }
       function isValidSafeImage(u) { return typeof u === 'string' && SAFE_IMG_REGEX.test(u) && u.length < 450000; }
-      function isValidSafeVideo(u) { return typeof u === 'string' && SAFE_VID_REGEX.test(u) && u.length < 4500000; }
+      function isValidSafeVideo(u) { return typeof u === 'string' && SAFE_VID_REGEX.test(u) && u.length < 700000000; }
       function isValidPfp(u) { return typeof u === 'string' && SAFE_IMG_REGEX.test(u) && u.length < 95000; }
 
       function getDisplayName(id) {
@@ -1783,12 +1783,12 @@
       function readVideoFile(file) {
         return new Promise(function (resolve, reject) {
           if (!file || !file.type || file.type.indexOf('video/') !== 0) return reject(new Error('Please select a valid video file.'));
-          if (file.size > MAX_VIDEO_BYTES) return reject(new Error('Video must be under 3 MB (' + (file.size / (1024 * 1024)).toFixed(1) + ' MB selected).'));
+          if (file.size > MAX_VIDEO_BYTES) return reject(new Error('Video must be under 500 MB (' + (file.size / (1024 * 1024)).toFixed(1) + ' MB selected).'));
           var reader = new FileReader();
           reader.onerror = function () { reject(new Error('Failed to read video file.')); };
           reader.onload = function () {
             var url = String(reader.result || '');
-            if (!isValidSafeVideo(url)) return reject(new Error('Unsupported video format. Use MP4, WebM, OGG, or MOV under 3 MB.'));
+            if (!isValidSafeVideo(url)) return reject(new Error('Unsupported video format. Use MP4, WebM, OGG, or MOV under 500 MB.'));
             resolve(url);
           };
           reader.readAsDataURL(file);
