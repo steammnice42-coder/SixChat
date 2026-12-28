@@ -1,9 +1,14 @@
-[EthanChat_2.8.0.html](https://github.com/user-attachments/files/36887884/EthanChat_2.8.0.html)
+[index.html](https://github.com/user-attachments/files/36905402/index.html)
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#120912" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; connect-src https://sixchat-46a6a-default-rtdb.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com;" />
   <title>EthanChat</title>
   <style>
@@ -15,9 +20,9 @@
       --shadow:0 12px 32px rgba(0,0,0,0.55);
     }
     * { box-sizing:border-box; margin:0; padding:0; }
-    html, body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif; background:var(--bg-app); color:var(--text-main); overflow:hidden; }
-    body { display:flex; flex-direction:column; height:100vh; width:100vw; }
-    button { font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+    html, body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif; background:var(--bg-app); color:var(--text-main); overflow:hidden; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; }
+    body { display:flex; flex-direction:column; height:100vh; height:100dvh; width:100vw; padding-top:env(safe-area-inset-top); padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); }
+    button { font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; touch-action:manipulation; }
     input, textarea, select { font-family:inherit; color:var(--text-main); }
     ::-webkit-scrollbar { width:6px; height:6px; }
     ::-webkit-scrollbar-track { background:transparent; }
@@ -123,7 +128,7 @@
     .btn-decline { background:rgba(239,68,68,0.14); color:#f87171; border:1px solid rgba(239,68,68,0.3); border-radius:7px; font-weight:600; }
     .btn-decline:hover { background:rgba(239,68,68,0.25); }
     .btn-decline:disabled { opacity:0.45; cursor:not-allowed; }
-    .sidebar-scroll { flex:1; overflow-y:auto; padding:8px 0 16px; }
+    .sidebar-scroll { flex:1; overflow-y:auto; padding:8px 0 calc(16px + env(safe-area-inset-bottom)); }
     .section-header { display:flex; align-items:center; justify-content:space-between; padding:12px 16px 6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); }
     .badge-count { background:var(--accent); color:#fff; font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px; }
     .request-item { margin:4px 10px; padding:10px 12px; background:var(--bg-panel); border:1px solid var(--border); border-radius:10px; display:flex; flex-direction:column; gap:8px; }
@@ -153,8 +158,8 @@
     .welcome-screen p { max-width:420px; font-size:14px; line-height:1.55; margin-bottom:18px; }
     .tip-box { background:var(--bg-sidebar); border:1px solid var(--border); border-radius:10px; padding:12px 16px; font-size:12.5px; max-width:440px; color:var(--text-muted); line-height:1.5; }
     .chat-header { height:66px; padding:0 18px; background:var(--bg-sidebar); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-shrink:0; }
-    .chat-header-left { display:flex; align-items:center; gap:12px; min-width:0; }
-    .back-btn { display:none; padding:6px 8px; border-radius:8px; background:var(--bg-panel); border:1px solid var(--border); }
+    .chat-header-left { display:flex; align-items:center; gap:12px; min-width:0; flex:1; }
+    .back-btn { display:none; padding:6px 8px; border-radius:8px; background:var(--bg-panel); border:1px solid var(--border); flex-shrink:0; }
     .header-title { font-size:15.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:6px; }
     .header-sub { font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .header-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; flex-wrap:nowrap; }
@@ -227,16 +232,16 @@
     .composer-preview-info { font-size:12.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .mute-notice-bar { display:none; align-items:center; justify-content:center; gap:8px; padding:10px 16px; background:rgba(239,68,68,0.14); border-top:1px solid rgba(239,68,68,0.35); color:#fca5a5; font-size:13px; font-weight:600; }
     .mute-notice-bar.show { display:flex; }
-    .anon-notice-bar { display:none; align-items:center; justify-content:center; padding:14px 16px; background:var(--bg-sidebar); border-top:1px solid var(--border); color:var(--text-muted); font-size:13px; text-align:center; }
+    .anon-notice-bar { display:none; align-items:center; justify-content:center; padding:14px 16px calc(14px + env(safe-area-inset-bottom)); background:var(--bg-sidebar); border-top:1px solid var(--border); color:var(--text-muted); font-size:13px; text-align:center; }
     .anon-notice-bar.show { display:flex; }
-    .composer { padding:12px 16px; background:var(--bg-sidebar); border-top:1px solid var(--border); display:flex; align-items:flex-end; gap:8px; position:relative; }
+    .composer { padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--bg-sidebar); border-top:1px solid var(--border); display:flex; align-items:flex-end; gap:8px; position:relative; }
     .composer textarea { flex:1; background:var(--bg-input); border:1px solid var(--border); border-radius:11px; padding:10px 14px; font-size:14px; resize:none; max-height:120px; min-height:42px; line-height:1.4; outline:none; }
     .composer textarea:focus { border-color:var(--accent); }
     .composer textarea:disabled { opacity:0.5; cursor:not-allowed; }
     .icon-btn { width:42px; height:42px; border-radius:10px; background:var(--bg-panel); border:1px solid var(--border); font-size:18px; display:grid; place-items:center; flex-shrink:0; }
     .icon-btn:hover { background:var(--bg-hover); }
     .icon-btn:disabled { opacity:0.45; cursor:not-allowed; }
-    .emoji-popover { position:absolute; bottom:68px; left:16px; background:var(--bg-panel); border:1px solid var(--border); border-radius:12px; padding:10px; display:none; grid-template-columns:repeat(6,1fr); gap:4px; box-shadow:var(--shadow); z-index:20; }
+    .emoji-popover { position:absolute; bottom:68px; left:16px; background:var(--bg-panel); border:1px solid var(--border); border-radius:12px; padding:10px; display:none; grid-template-columns:repeat(6,1fr); gap:4px; box-shadow:var(--shadow); z-index:20; max-width:calc(100vw - 32px); }
     .emoji-popover.open { display:grid; }
     .emoji-popover button { font-size:20px; padding:6px; border-radius:8px; }
     .emoji-popover button:hover { background:var(--bg-hover); }
@@ -255,7 +260,7 @@
     .call-local-video.active { display:block; }
     .call-audio-stage { display:flex; flex-direction:column; align-items:center; gap:12px; padding:32px 20px; text-align:center; }
     .call-avatar-lg { width:84px; height:84px; border-radius:24px; display:grid; place-items:center; font-size:28px; font-weight:800; color:#fff; overflow:hidden; border:2px solid var(--border); }
-    .call-controls { padding:16px 20px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
+    .call-controls { padding:16px 20px calc(16px + env(safe-area-inset-bottom)); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
     .call-ctrl-btn { padding:10px 16px; border-radius:999px; font-size:13.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px; background:var(--bg-panel); border:1px solid var(--border); }
     .call-ctrl-btn:hover { background:var(--bg-hover); }
     .call-ctrl-btn.off { background:rgba(245,158,11,0.2); border-color:rgba(245,158,11,0.45); color:#fde68a; }
@@ -269,14 +274,14 @@
     .modal-backdrop { position:fixed; inset:0; background:rgba(10,4,11,0.78); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
     .modal-backdrop.open { display:flex; }
     .modal-backdrop.viewer-modal-layer { z-index:65; }
-    .modal { width:100%; max-width:440px; background:var(--bg-sidebar); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; }
+    .modal { width:100%; max-width:440px; max-height:92dvh; background:var(--bg-sidebar); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; }
     .modal.modal-wide { max-width:780px; }
     .modal.modal-tutorial { max-width:560px; }
-    .modal-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .modal-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0; }
     .modal-header h3 { font-size:16px; font-weight:700; }
-    .modal-close { width:30px; height:30px; border-radius:8px; display:grid; place-items:center; color:var(--text-muted); font-size:18px; }
+    .modal-close { width:34px; height:34px; border-radius:8px; display:grid; place-items:center; color:var(--text-muted); font-size:18px; }
     .modal-close:hover { background:var(--bg-hover); color:#fff; }
-    .modal-body { padding:18px 20px; display:flex; flex-direction:column; gap:14px; max-height:75vh; overflow-y:auto; }
+    .modal-body { padding:18px 20px; display:flex; flex-direction:column; gap:14px; max-height:72dvh; overflow-y:auto; }
     .field label { display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px; }
     .field input[type="text"], .field input[type="tel"], .field input[type="password"] { width:100%; background:var(--bg-input); border:1px solid var(--border); border-radius:9px; padding:10px 12px; font-size:14px; outline:none; }
     .field input:focus { border-color:var(--accent); }
@@ -292,11 +297,11 @@
     .tag-host { background:rgba(184,41,111,0.22); color:#f9a8d4; border:1px solid rgba(184,41,111,0.45); }
     .tag-kicked { background:rgba(245,158,11,0.16); color:#fbbf24; border:1px solid rgba(245,158,11,0.35); }
     .pfp-editor-row { display:flex; align-items:center; gap:14px; background:var(--bg-input); border:1px solid var(--border); border-radius:12px; padding:12px; }
-    .modal-footer { padding:14px 20px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px; }
+    .modal-footer { padding:14px 20px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px; flex-shrink:0; }
     .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--bg-input); padding:4px; border-radius:10px; border:1px solid var(--border); }
     .tab-btn { padding:8px; border-radius:7px; font-size:13px; font-weight:600; color:var(--text-muted); }
     .tab-btn.active { background:var(--bg-panel); color:var(--text-main); }
-    .id-preview-row { display:flex; align-items:center; justify-content:space-between; background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px 14px; }
+    .id-preview-row { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px 14px; }
     .hint { font-size:12px; color:var(--text-muted); line-height:1.45; }
     .lightbox-backdrop { position:fixed; inset:0; background:rgba(8,3,9,0.92); display:none; flex-direction:column; align-items:center; justify-content:center; padding:20px; z-index:90; gap:14px; }
     .lightbox-backdrop.open { display:flex; }
@@ -308,7 +313,7 @@
     .update-notes { background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:13px; color:var(--text-muted); text-align:left; line-height:1.45; white-space:pre-wrap; }
     .url-copy-row { display:flex; gap:8px; align-items:center; }
     .url-copy-row input { flex:1; background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12px; color:var(--text-muted); outline:none; }
-    .toast-stack { position:fixed; top:16px; right:16px; display:flex; flex-direction:column; gap:8px; z-index:120; pointer-events:none; }
+    .toast-stack { position:fixed; top:calc(16px + env(safe-area-inset-top)); right:16px; display:flex; flex-direction:column; gap:8px; z-index:120; pointer-events:none; }
     .toast { background:var(--bg-panel); border:1px solid var(--border); color:var(--text-main); padding:10px 14px; border-radius:10px; font-size:13px; box-shadow:var(--shadow); animation:slideIn 0.2s ease; }
     @keyframes slideIn { from{transform:translateY(-8px);opacity:0;} to{transform:translateY(0);opacity:1;} }
     .err-banner { background:rgba(239,68,68,0.18); border-bottom:1px solid rgba(239,68,68,0.45); color:#fecaca; font-size:12px; padding:10px 14px; display:none; line-height:1.45; }
@@ -360,6 +365,39 @@
     .dev-dm-peers-bar { display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px; background:var(--bg-input); border:1px solid var(--border); border-radius:10px; }
     .dev-dm-feed { background:var(--bg-app); border:1px solid var(--border); border-radius:12px; padding:14px; min-height:260px; max-height:44vh; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
     .dev-dm-empty { margin:auto; text-align:center; color:var(--text-muted); font-size:13px; padding:24px 12px; }
+
+    /* Mobile-Standard Touch & Layout Mode (active when mobile is detected) */
+    body.is-mobile .sidebar { width:100%; min-width:0; }
+    body.is-mobile .main { display:none; width:100%; }
+    body.is-mobile .app.chat-open .sidebar { display:none; }
+    body.is-mobile .app.chat-open .main { display:flex; }
+    body.is-mobile .back-btn { display:inline-flex; min-width:38px; min-height:38px; align-items:center; justify-content:center; font-size:18px; }
+    body.is-mobile .msg-row { max-width:86%; }
+    body.is-mobile .chat-header { padding:0 12px; height:60px; gap:8px; }
+    body.is-mobile .header-actions { gap:4px; }
+    body.is-mobile .header-actions .btn-sm { padding:6px 8px; font-size:12px; min-height:34px; }
+    body.is-mobile .messages { padding:12px; }
+    body.is-mobile .composer { padding:10px 10px calc(10px + env(safe-area-inset-bottom)); gap:6px; }
+    body.is-mobile .composer textarea { font-size:16px; min-height:44px; padding:10px 12px; }
+    body.is-mobile .field input[type="text"],
+    body.is-mobile .field input[type="tel"],
+    body.is-mobile .field input[type="password"],
+    body.is-mobile .dev-controls input,
+    body.is-mobile .dev-controls select { font-size:16px; }
+    body.is-mobile .icon-btn,
+    body.is-mobile .send-btn { height:44px; min-width:44px; }
+    body.is-mobile .msg-action-btn { opacity:0.9; padding:3px 7px; font-size:11.5px; }
+    body.is-mobile .emoji-popover { left:10px; max-width:calc(100vw - 20px); }
+    body.is-mobile .call-local-video { width:92px; height:124px; }
+    body.is-mobile .viewer-banner { flex-wrap:wrap; padding:8px 12px; }
+    body.is-mobile .promo-popup { left:12px; bottom:12px; width:calc(100% - 24px); }
+    body.is-mobile .dev-stats-row { grid-template-columns:1fr 1fr; }
+    body.is-mobile .dev-user-meta { grid-template-columns:1fr; }
+    @media (max-width:400px) {
+      body.is-mobile .my-card { padding:12px; }
+      body.is-mobile .net-controls { gap:4px; }
+      body.is-mobile #netText { display:none; }
+    }
 
     @media (max-width:768px) {
       .sidebar { width:100%; min-width:0; }
@@ -882,6 +920,13 @@
             <button class="btn-secondary btn-sm" id="manualCheckUpdateBtn" type="button">Check Updates</button>
           </div>
         </div>
+        <div class="id-preview-row">
+          <div>
+            <div class="device-id-label">Device Platform</div>
+            <div style="font-weight:700; font-size:14.5px;" id="settingsPlatformDisplay">Detecting...</div>
+          </div>
+          <span class="tag-pill tag-host" id="settingsPlatformBadge">Web</span>
+        </div>
         <div class="field">
           <label>Profile Picture (PFP)</label>
           <div class="pfp-editor-row">
@@ -1006,7 +1051,6 @@
       </div>
     </div>
   </div>
-
   <script>
     (function () {
       var jsOverlay = document.getElementById('jsBlockedOverlay');
@@ -1042,6 +1086,36 @@
         { step: 3, text: 'Now, find this file inside of your downloads, it does not have to be the same version, (Note: If you see "OpenInAnHTMLViewer" ask Owen for the new file, your version does not have the auto update code)', imageKey: 'step3' },
         { step: 4, text: 'Now once you have imported the file, click this button to open it into a new tab and enter full screen for a better view and out of tab chat notifications', imageKey: 'step4' }
       ];
+
+      function detectPlatformInfo() {
+        var ua = navigator.userAgent || '';
+        var uaDataMobile = !!(navigator.userAgentData && navigator.userAgentData.mobile);
+        var mobileUa = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+        var ipadDesktopUa = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var coarseTouchSmall = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches && Math.min(window.innerWidth, window.innerHeight) <= 900);
+        var isMobile = uaDataMobile || mobileUa || ipadDesktopUa || coarseTouchSmall;
+        var isStandalone = !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true);
+        return { isMobile: isMobile, isStandalone: isStandalone };
+      }
+      function applyPlatformMode() {
+        var info = detectPlatformInfo();
+        document.body.classList.toggle('is-mobile', info.isMobile);
+        document.body.classList.toggle('is-web', !info.isMobile);
+        var disp = document.getElementById('settingsPlatformDisplay');
+        var badge = document.getElementById('settingsPlatformBadge');
+        if (badge) badge.textContent = info.isMobile ? 'Mobile' : 'Web';
+        if (disp) {
+          if (info.isMobile) disp.textContent = info.isStandalone ? 'Mobile (Installed App)' : 'Mobile (Browser)';
+          else disp.textContent = info.isStandalone ? 'Web (Installed Desktop App)' : 'Web (Desktop Browser)';
+        }
+        syncMobileViewportHeight();
+        return info;
+      }
+      function syncMobileViewportHeight() {
+        var h = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+        if (h && document.body.classList.contains('is-mobile')) document.body.style.height = h + 'px';
+        else document.body.style.height = '';
+      }
 
       function showFatalError(msg) {
         var el = document.getElementById('jsErrorBanner');
@@ -2943,8 +3017,7 @@
         }
         return { changed: changed, ackTo: ackTo };
       }
-
-      /* ---------------- Friends, Blocking & Sending ---------------- */
+/* ---------------- Friends, Blocking & Sending ---------------- */
       async function sendFriendRequest() {
         var num = document.getElementById('addNumberInput').value.trim(), nick = document.getElementById('addNicknameInput').value.trim(), errEl = document.getElementById('addError');
         function showErr(m) { errEl.textContent = m; errEl.classList.add('show'); }
@@ -3164,6 +3237,7 @@
         });
       }
       function openSettingsModal() {
+        applyPlatformMode();
         document.getElementById('settingsVersionDisplay').textContent = 'v' + APP_VERSION;
         document.getElementById('oldPinInput').value = ''; document.getElementById('newPinInput').value = '';
         document.getElementById('changePinErr').classList.remove('show'); renderSettingsPfpPreview();
@@ -3450,6 +3524,10 @@
 
       /* ---------------- Event Listeners ---------------- */
       function attachListeners() {
+        window.addEventListener('resize', applyPlatformMode);
+        window.addEventListener('orientationchange', applyPlatformMode);
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', syncMobileViewportHeight);
+
         document.querySelectorAll('[data-close]').forEach(function (btn) { btn.onclick = function () { closeModal(btn.getAttribute('data-close')); }; });
         document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
           if (bd.id === 'authModal') return;
@@ -3685,6 +3763,7 @@
       /* ---------------- Boot ---------------- */
       async function boot() {
         try {
+          applyPlatformMode();
           attachListeners();
           updateViewerBanner();
           updatePromoBanner();
@@ -3736,6 +3815,68 @@
       }
       boot();
     })();
+  </script>
+
+  <!-- One-Tap PWA Install Banner -->
+  <div id="pwaInstallBanner" style="display:none; position:fixed; bottom:calc(16px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:80; width:calc(100% - 28px); max-width:420px; background:#251226; border:1px solid #b8296f; border-radius:14px; padding:12px 14px; box-shadow:0 12px 32px rgba(0,0,0,0.65); color:#fbf1f8; font-family:inherit; align-items:center; justify-content:space-between; gap:10px;">
+    <div style="min-width:0; flex:1;">
+      <div style="font-weight:700; font-size:14px; margin-bottom:2px;">📲 Get the EthanChat App</div>
+      <div id="pwaInstallSub" style="font-size:12px; color:#be98b3; line-height:1.35;">Install on your home screen for full-screen chat.</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+      <button id="pwaInstallBtn" type="button" style="display:none; background:#b8296f; color:#fff; border:none; border-radius:8px; padding:8px 12px; font-size:13px; font-weight:700; cursor:pointer;">Install</button>
+      <button id="pwaInstallClose" type="button" style="background:none; border:none; color:#be98b3; font-size:18px; padding:4px 6px; cursor:pointer;">×</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var banner = document.getElementById('pwaInstallBanner');
+      var sub = document.getElementById('pwaInstallSub');
+      var btn = document.getElementById('pwaInstallBtn');
+      var closeBtn = document.getElementById('pwaInstallClose');
+      var deferredPrompt = null;
+
+      var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) return;
+
+      closeBtn.onclick = function () { banner.style.display = 'none'; };
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        sub.textContent = 'Tap Install to add EthanChat to your phone.';
+        btn.style.display = 'inline-block';
+        banner.style.display = 'flex';
+      });
+
+      btn.onclick = async function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        banner.style.display = 'none';
+      };
+
+      window.addEventListener('appinstalled', function () {
+        banner.style.display = 'none';
+      });
+
+      var ua = navigator.userAgent || '';
+      if (/iPhone|iPad|iPod/i.test(ua)) {
+        var isInApp = /CriOS|FxiOS|EdgiOS|Snapchat|Instagram|FBAN|FBAV|Discord|TikTok/i.test(ua);
+        sub.textContent = isInApp
+          ? 'Open this link in Safari first, then tap Share → Add to Home Screen.'
+          : 'Tap the Share button at the bottom, then "Add to Home Screen".';
+        banner.style.display = 'flex';
+      }
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>
