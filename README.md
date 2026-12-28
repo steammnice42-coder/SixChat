@@ -1,4 +1,4 @@
-[index.html](https://github.com/user-attachments/files/36910379/index.html)
+[index.html](https://github.com/user-attachments/files/36910858/index.html)
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -928,6 +928,14 @@
             <div style="font-weight:700; font-size:14.5px;" id="settingsPlatformDisplay">Detecting...</div>
           </div>
           <span class="tag-pill tag-host" id="settingsPlatformBadge">Web</span>
+</div>
+<div class="id-preview-row" id="settingsInstallRow">
+  <div>
+    <div class="device-id-label">Install App</div>
+    <div style="font-weight:700; font-size:14px;" id="settingsInstallStatus">Checking...</div>
+    <div class="hint" id="settingsInstallHint" style="margin-top:2px;"></div>
+  </div>
+  <button class="btn-primary btn-sm" id="settingsInstallBtn" type="button">Install App</button>
 </div>
 <div class="id-preview-row" id="settingsNotifRow">
   <div>
@@ -3419,6 +3427,7 @@ await sendPacket(peerId, dmPkt);
       function openSettingsModal() {
         applyPlatformMode();
 updateNotifUi();
+if (window.updateSettingsInstallUi) window.updateSettingsInstallUi();
         document.getElementById('settingsVersionDisplay').textContent = 'v' + APP_VERSION;
         document.getElementById('oldPinInput').value = ''; document.getElementById('newPinInput').value = '';
         document.getElementById('changePinErr').classList.remove('show'); renderSettingsPfpPreview();
@@ -4017,46 +4026,114 @@ var savedJwks = null;
   </div>
   <script>
     (function () {
-      var banner = document.getElementById('pwaInstallBanner');
-      var sub = document.getElementById('pwaInstallSub');
-      var btn = document.getElementById('pwaInstallBtn');
-      var closeBtn = document.getElementById('pwaInstallClose');
-      var deferredPrompt = null;
+var banner = document.getElementById('pwaInstallBanner');
+   var sub = document.getElementById('pwaInstallSub');
+   var btn = document.getElementById('pwaInstallBtn');
+   var closeBtn = document.getElementById('pwaInstallClose');
 
-      var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isStandalone) return;
+   var sStatus = document.getElementById('settingsInstallStatus');
+   var sHint = document.getElementById('settingsInstallHint');
+   var sBtn = document.getElementById('settingsInstallBtn');
 
-      closeBtn.onclick = function () { banner.style.display = 'none'; };
+   var deferredPrompt = null;
+   var ua = navigator.userAgent || '';
+   var isIos = /iPhone|iPad|iPod/i.test(ua);
+   var isInAppIos = /CriOS|FxiOS|EdgiOS|Snapchat|Instagram|FBAN|FBAV|Discord|TikTok/i.test(ua);
+   var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-      window.addEventListener('beforeinstallprompt', function (e) {
-        e.preventDefault();
-        deferredPrompt = e;
-        sub.textContent = 'Tap Install to add EthanChat to your phone.';
-        btn.style.display = 'inline-block';
-        banner.style.display = 'flex';
-      });
+   function checkStandalone() {
+     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+   }
 
-      btn.onclick = async function () {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        banner.style.display = 'none';
-      };
+   window.updateSettingsInstallUi = function () {
+     if (!sStatus || !sHint || !sBtn) return;
 
-      window.addEventListener('appinstalled', function () {
-        banner.style.display = 'none';
-      });
+     if (checkStandalone()) {
+       sStatus.textContent = 'Installed';
+       sHint.textContent = 'EthanChat is already running as an installed app.';
+       sBtn.style.display = 'none';
+       return;
+     }
 
-      var ua = navigator.userAgent || '';
-      if (/iPhone|iPad|iPod/i.test(ua)) {
-        var isInApp = /CriOS|FxiOS|EdgiOS|Snapchat|Instagram|FBAN|FBAV|Discord|TikTok/i.test(ua);
-        sub.textContent = isInApp
-          ? 'Open this link in Safari first, then tap Share → Add to Home Screen.'
-          : 'Tap the Share button at the bottom, then "Add to Home Screen".';
-        banner.style.display = 'flex';
-      }
-    })();
+     sBtn.style.display = 'inline-flex';
+
+     if (deferredPrompt) {
+       sStatus.textContent = 'Ready to Install';
+       sHint.textContent = isMobile
+         ? 'Tap Install App to add EthanChat to your home screen.'
+         : 'Click Install App to add EthanChat to your desktop/apps.';
+       sBtn.textContent = 'Install App';
+       sBtn.disabled = false;
+     } else if (isIos) {
+       sStatus.textContent = 'Add to Home Screen';
+       sHint.textContent = isInAppIos
+         ? 'Open this page in Safari first, then tap Share → Add to Home Screen.'
+         : 'Tap the Share button at the bottom of Safari, then "Add to Home Screen".';
+       sBtn.textContent = 'How to Install';
+       sBtn.disabled = false;
+     } else {
+       sStatus.textContent = 'Browser Menu Install';
+       sHint.textContent = isMobile
+         ? 'Open your browser menu (⋮) and tap "Install app" or "Add to Home screen".'
+         : 'Click the install icon in your address bar or open browser menu → Install / Add to Dock.';
+       sBtn.textContent = 'Install App';
+       sBtn.disabled = false;
+     }
+   };
+
+   async function runInstallPrompt() {
+     if (deferredPrompt) {
+       deferredPrompt.prompt();
+       await deferredPrompt.userChoice;
+       deferredPrompt = null;
+       if (banner) banner.style.display = 'none';
+       window.updateSettingsInstallUi();
+       return;
+     }
+
+     if (isIos) {
+       alert(isInAppIos
+         ? 'To install on iPhone/iPad:\n1. Open this link in Safari.\n2. Tap the Share button.\n3. Tap "Add to Home Screen".'
+         : 'To install on iPhone/iPad:\n1. Tap the Share button at the bottom of Safari.\n2. Scroll down and tap "Add to Home Screen".');
+     } else if (window.location.protocol === 'file:') {
+       alert('One-tap install requires EthanChat to be opened from its HTTPS web link (not a local file://).');
+     } else {
+       alert(isMobile
+         ? 'To add to Home Screen:\nOpen your browser menu (⋮) and tap "Install app" or "Add to Home screen".'
+         : 'To install on Desktop:\nClick the Install icon on the right side of your address bar, or open your browser menu (⋮ / Share) and choose "Install EthanChat" / "Add to Dock".');
+     }
+   }
+
+   if (sBtn) sBtn.onclick = runInstallPrompt;
+   if (btn) btn.onclick = runInstallPrompt;
+   if (closeBtn) closeBtn.onclick = function () { banner.style.display = 'none'; };
+
+   window.addEventListener('beforeinstallprompt', function (e) {
+     e.preventDefault();
+     deferredPrompt = e;
+     if (!checkStandalone() && banner && sub && btn) {
+       sub.textContent = 'Tap Install to add EthanChat to your device.';
+       btn.style.display = 'inline-block';
+       banner.style.display = 'flex';
+     }
+     window.updateSettingsInstallUi();
+   });
+
+   window.addEventListener('appinstalled', function () {
+     deferredPrompt = null;
+     if (banner) banner.style.display = 'none';
+     window.updateSettingsInstallUi();
+   });
+
+   if (!checkStandalone() && isIos && banner && sub) {
+     sub.textContent = isInAppIos
+       ? 'Open this link in Safari first, then tap Share → Add to Home Screen.'
+       : 'Tap the Share button at the bottom, then "Add to Home Screen".';
+     banner.style.display = 'flex';
+   }
+
+   window.updateSettingsInstallUi();
+ })();
   </script>
   <script>
     if ('serviceWorker' in navigator) {
