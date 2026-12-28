@@ -1,4 +1,4 @@
-[index.html](https://github.com/user-attachments/files/36905535/index.html)
+[index.html](https://github.com/user-attachments/files/36910379/index.html)
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; connect-src https://sixchat-46a6a-default-rtdb.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com;" />
+ <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; connect-src 'self' https://sixchat-46a6a-default-rtdb.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://fcm.googleapis.com https://firebaseinstallations.googleapis.com https://ethanchat-push.steammnice42.workers.dev;" />
   <title>EthanChat</title>
   <style>
     :root {
@@ -367,6 +367,7 @@
     .dev-dm-empty { margin:auto; text-align:center; color:var(--text-muted); font-size:13px; padding:24px 12px; }
 
     /* Mobile-Standard Touch & Layout Mode (active when mobile is detected) */
+    body.is-web #notifToggleBtn, body.is-web #settingsNotifRow { display:none; }
     body.is-mobile .sidebar { width:100%; min-width:0; }
     body.is-mobile .main { display:none; width:100%; }
     body.is-mobile .app.chat-open .sidebar { display:none; }
@@ -473,6 +474,7 @@
               <span id="netText">Connecting...</span>
             </button>
             <button class="net-pill" id="soundToggleBtn" title="Toggle notification sound">🔇</button>
+            <button class="net-pill" id="notifToggleBtn" title="Enable mobile notifications" type="button">🔕</button>
             <button class="net-pill" id="settingsBtn" title="Settings &amp; Profile Picture">⚙️</button>
             <button class="net-pill" id="logoutBtn" title="Switch / Log out">⇄</button>
           </div>
@@ -518,7 +520,7 @@
           <strong>+ Add Number</strong>. Chat, send photos &amp; videos, pin messages, and make voice or video calls in DMs.
         </p>
         <div class="tip-box">
-          <strong>Tips:</strong> Click 📞 or 📹 in any DM to call. Pin important messages (both users in DMs, or the owner in groups). Drag &amp; drop photos (&lt;15 MB) or videos (&lt;30 MB) straight into chat.
+          <strong>Tips:</strong> Click 📞 or 📹 in any DM to call. Pin important messages (both users in DMs, or the owner in groups). Drag &amp; drop photos (&lt;15 MB) or videos (&lt;8 MB) straight into chat.
         </div>
       </div>
 
@@ -926,6 +928,14 @@
             <div style="font-weight:700; font-size:14.5px;" id="settingsPlatformDisplay">Detecting...</div>
           </div>
           <span class="tag-pill tag-host" id="settingsPlatformBadge">Web</span>
+</div>
+<div class="id-preview-row" id="settingsNotifRow">
+  <div>
+            <div class="device-id-label">Mobile Push Notifications</div>
+            <div style="font-weight:700; font-size:14px;" id="settingsNotifStatus">Checking...</div>
+            <div class="hint" id="settingsNotifHint" style="margin-top:2px;"></div>
+          </div>
+          <button class="btn-primary btn-sm" id="settingsNotifBtn" type="button">Enable</button>
         </div>
         <div class="field">
           <label>Profile Picture (PFP)</label>
@@ -1051,6 +1061,8 @@
       </div>
     </div>
   </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
   <script>
     (function () {
       var jsOverlay = document.getElementById('jsBlockedOverlay');
@@ -1060,6 +1072,137 @@
       var DEV_PROFILE_ID = '990036';
       var DB_URL = 'https://sixchat-46a6a-default-rtdb.firebaseio.com';
       var FIREBASE_API_KEY = 'AIzaSyA4bt2YWemQ0yduPMa_Tin-ybDOSSd94sE';
+var PUSH_WORKER_URL = 'https://ethanchat-push.steammnice42.workers.dev';
+      var FCM_VAPID_KEY = 'BE_cRvkVPK9jqyq4CjPj-P6LvrKbvEQIgDCXXTvY4v9R7LYGr_tJvHXNBvmhSnp0_5JMQSqOLPFdpQoKZDq3Rao';
+      var FIREBASE_WEB_CONFIG = {
+        apiKey: FIREBASE_API_KEY,
+        authDomain: 'sixchat-46a6a.firebaseapp.com',
+        databaseURL: DB_URL,
+        projectId: 'sixchat-46a6a',
+        storageBucket: 'sixchat-46a6a.firebasestorage.app',
+        messagingSenderId: '1016767641496',
+        appId: '1:1016767641496:web:f13bd4bfd481893cc79ded'
+      };
+      var currentFcmToken = null;
+
+      function isMobileNotificationsAvailable() {
+        var plat = detectPlatformInfo();
+        if (!plat.isMobile || !('Notification' in window) || !('serviceWorker' in navigator)) return false;
+        var isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        if (isIos && !plat.isStandalone) return false;
+        return true;
+      }
+
+      function updateNotifUi() {
+        var pill = document.getElementById('notifToggleBtn');
+        var statusEl = document.getElementById('settingsNotifStatus');
+        var hintEl = document.getElementById('settingsNotifHint');
+        var btn = document.getElementById('settingsNotifBtn');
+        var plat = detectPlatformInfo();
+        var isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+
+        if (!plat.isMobile) return;
+        if (!('Notification' in window) || !('serviceWorker' in navigator) || (isIos && !plat.isStandalone)) {
+          if (pill) pill.textContent = '🔕';
+          if (statusEl) statusEl.textContent = (isIos && !plat.isStandalone) ? 'Install App First' : 'Unavailable';
+          if (hintEl) hintEl.textContent = (isIos && !plat.isStandalone)
+            ? 'On iPhone/iPad, tap Share → Add to Home Screen first.'
+            : 'Notifications are not supported in this browser.';
+          if (btn) btn.style.display = 'none';
+          return;
+        }
+
+        var granted = Notification.permission === 'granted' && !!currentFcmToken;
+        if (pill) pill.textContent = granted ? '🔔' : '🔕';
+        if (statusEl) statusEl.textContent = Notification.permission === 'denied' ? 'Blocked' : (granted ? 'Enabled' : 'Off');
+        if (hintEl) hintEl.textContent = Notification.permission === 'denied'
+          ? 'Allow notifications in your phone browser settings.'
+          : (granted ? 'You will receive message and call alerts.' : 'Tap Enable to receive message and call alerts.');
+        if (btn) {
+          btn.style.display = Notification.permission === 'denied' ? 'none' : 'inline-flex';
+          btn.textContent = granted ? 'Refresh' : 'Enable';
+        }
+      }
+
+      async function registerFcmForCurrentUser(promptUser) {
+        if (!state.myId) return false;
+        var plat = detectPlatformInfo();
+        if (!plat.isMobile) return false;
+
+        var isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        if (isIos && !plat.isStandalone) {
+          if (promptUser) showToast('Tap Share → Add to Home Screen first for iOS notifications.');
+          return false;
+        }
+        if (!('Notification' in window) || !('serviceWorker' in navigator) || !window.firebase || !firebase.messaging) {
+          if (promptUser) showToast('Push notifications are not supported on this browser.');
+          return false;
+        }
+
+        if (Notification.permission !== 'granted') {
+          if (!promptUser) { updateNotifUi(); return false; }
+          var perm = await Notification.requestPermission();
+          if (perm !== 'granted') {
+            updateNotifUi();
+            showToast('Notifications blocked by browser');
+            return false;
+          }
+        }
+
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_WEB_CONFIG);
+          var messaging = firebase.messaging();
+          var reg = await navigator.serviceWorker.ready;
+          var token = await messaging.getToken({
+            vapidKey: FCM_VAPID_KEY,
+            serviceWorkerRegistration: reg
+          });
+          if (!token) return false;
+          var tokenKey = sha256(token).slice(0, 24);
+          await fbRequest('/fcmTokens/' + state.myId + '/' + tokenKey + '.json', 'PUT', {
+            token: token,
+            updatedAt: Date.now()
+          });
+          updateNotifUi();
+currentFcmToken = token;
+          updateNotifUi();
+          if (promptUser) showToast('Mobile notifications enabled!');
+          return true;
+        } catch (e) {
+currentFcmToken = null;
+          updateNotifUi();
+          if (promptUser) showToast('Notification setup failed: ' + (e.message || e));
+          return false;
+        }
+      }
+
+      function triggerRemotePush(targetId, kind, extra) {
+        if (!state.myId || !targetId || !authSession.idToken) return;
+        var payload = Object.assign({ fromId: state.myId, targetId: targetId, kind: kind }, extra || {});
+        fetch(PUSH_WORKER_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + authSession.idToken
+          },
+          body: JSON.stringify(payload)
+        }).catch(function () {});
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', function (ev) {
+          var msg = ev && ev.data;
+          if (!msg || msg.type !== 'notif_action' || !state.myId) return;
+          if (msg.action === 'accept_call') {
+            if (callState.status === 'ringing-in') acceptIncomingCall();
+          } else if (msg.action === 'decline_call') {
+            if (callState.status === 'ringing-in') declineIncomingCall();
+          } else if (msg.chatKey) {
+            if (msg.chatKey.indexOf('dm:') === 0 && state.friends[msg.chatKey.slice(3)]) openChat(msg.chatKey);
+            else if (msg.chatKey.indexOf('group:') === 0 && state.groups[msg.chatKey.slice(6)]) openChat(msg.chatKey);
+          }
+        });
+      }
       var TRUSTED_UPDATE_HOSTS = [];
 
       var AUTH_KEY = 'sixchat_https_auth_v1';
@@ -1069,7 +1212,7 @@
       var SOUND_KEY = 'sixchat_sound_v1';
       var MAX_MSG_LEN = 2000;
       var MAX_IMAGE_BYTES = 15 * 1024 * 1024;
-      var MAX_VIDEO_BYTES = 30 * 1024 * 1024;
+      var MAX_VIDEO_BYTES = 8 * 1024 * 1024;
       var MAX_CLOUD_MSGS_PER_CHAT = 120;
       var KEY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
       var SPAM_MSG_THRESHOLD = 8;
@@ -1077,7 +1220,7 @@
       var SPAM_MUTE_MS = 10000;
       var EMOJIS = ['😊','😂','❤️','👍','🔥','🎉','🙌','😎','🤔','😭','👀','🚀','💯','✨','🙏','👏','🥳','😴'];
       var SAFE_IMG_REGEX = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
-      var SAFE_VID_REGEX = /^data:video\/(mp4|webm|ogg|quicktime);base64,[A-Za-z0-9+/=]+$/i;
+      var SAFE_VID_REGEX = /^data:video\/(mp4|webm|ogg|quicktime|x-m4v)(?:;[^;,]+)*;base64,[A-Za-z0-9+/=]+$/i;  
       var WEAK_PINS = { '000000':1,'111111':1,'222222':1,'333333':1,'444444':1,'555555':1,'666666':1,'777777':1,'888888':1,'999999':1,'123456':1,'654321':1,'password':1,'qwerty':1,'abc123':1 };
 
       var TUTORIAL_STEPS = [
@@ -1279,7 +1422,7 @@
 
       var callState = {
         status: 'idle', callId: null, peerId: null, withVideo: false, pc: null,
-        localStream: null, remoteStream: null, pendingOffer: null, iceQueue: [],
+        localStream: null, remoteStream: null, pendingOffer: null, iceQueue: [], earlyIce: {},
         micMuted: false, camOff: false, connectedAt: 0, timerId: null, ringTimerId: null, minimized: false
       };
 
@@ -1562,7 +1705,7 @@
       function uid() { return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9); }
       function isValidSixDigit(id) { return typeof id === 'string' && /^\d{6}$/.test(id); }
       function isValidSafeImage(u) { return typeof u === 'string' && SAFE_IMG_REGEX.test(u) && u.length < 21000000; }
-      function isValidSafeVideo(u) { return typeof u === 'string' && SAFE_VID_REGEX.test(u) && u.length < 42000000; }
+      function isValidSafeVideo(u) { return typeof u === 'string' && SAFE_VID_REGEX.test(u) && u.length < 12000000; }
       function isValidPfp(u) { return typeof u === 'string' && SAFE_IMG_REGEX.test(u) && u.length < 95000; }
       function getDisplayName(id) { if (id === 'anonymous') return 'Anonymous'; if (id === state.myId) return 'You'; var f = state.friends[id]; return (f && f.nickname && f.nickname.trim()) ? f.nickname.trim() : '#' + id; }
       function getAvatarColor(seed) { var h = 0; for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360; return 'hsl(' + h + ', 58%, 42%)'; }
@@ -1729,7 +1872,7 @@
           reader.onerror = function () { reject(new Error('Failed to read video file.')); };
           reader.onload = function () {
             var url = String(reader.result || '');
-            if (!isValidSafeVideo(url)) return reject(new Error('Unsupported or too-large video. Use MP4, WebM, OGG, or MOV under 30 MB.'));
+            if (!isValidSafeVideo(url)) return reject(new Error('Unsupported or too-large video. Use MP4, WebM, OGG, or MOV under 8 MB.'));
             resolve(url);
           };
           reader.readAsDataURL(file);
@@ -1975,6 +2118,7 @@
           var pc = setupPeerConnection(peerId, callId), offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
           await sendCallSignal(peerId, 'call_offer', { callId: callId, withVideo: !!withVideo, sdp: offer.sdp });
+triggerRemotePush(peerId, 'call_offer', { withVideo: !!withVideo });
           playRingTone(false);
           callState.ringTimerId = setInterval(function () { if (callState.status === 'ringing-out') playRingTone(false); }, 2600);
           updateCallUi();
@@ -2024,7 +2168,7 @@
         document.getElementById('localVideo').srcObject = null; document.getElementById('remoteVideo').srcObject = null; document.getElementById('remoteAudio').srcObject = null;
         callState.status = 'idle'; callState.callId = null; callState.peerId = null; callState.pc = null;
         callState.localStream = null; callState.remoteStream = null; callState.pendingOffer = null; callState.iceQueue = [];
-        callState.minimized = false; callState.connectedAt = 0;
+        callState.earlyIce = {}; callState.minimized = false; callState.connectedAt = 0;
         updateCallUi();
         if (pid && state.friends[pid] && (logText || wasConnected)) {
           addChatMessage('dm:' + pid, { id: 'sys_call_' + uid(), sys: true, text: logText || ('📞 ' + (wv ? 'Video' : 'Voice') + ' call ended' + (dur ? ' (' + dur + ')' : '') + '.'), ts: Date.now() });
@@ -2315,7 +2459,8 @@
             fbRequest('/profiles/' + targetId + '.json', 'DELETE').catch(function () {}),
             fbRequest('/inboxes/' + targetId + '.json', 'DELETE').catch(function () {}),
             fbRequest('/typing/' + targetId + '.json', 'DELETE').catch(function () {}),
-            fbRequest('/claims/' + targetId + '.json', 'DELETE').catch(function () {})
+            fbRequest('/claims/' + targetId + '.json', 'DELETE').catch(function () {}),
+            fbRequest('/fcmTokens/' + targetId + '.json', 'DELETE').catch(function () {})
           ]);
           devUsersCache = devUsersCache.filter(function (u) { return u.id !== targetId; });
           devConfirmDeleteId = null; renderDevConsole();
@@ -2427,6 +2572,7 @@
       /* ---------------- Auth & Smart Profile Sync ---------------- */
       function saveSessionCache(id) {
         try {
+if (myCryptoKeys && myCryptoKeys.raw) safeSet(SESSION_KEY + '_' + id, JSON.stringify(myCryptoKeys.raw));
           sessSet(SESSION_KEY, JSON.stringify({
             id: id, uid: authSession.uid || null, idToken: authSession.idToken || null,
             refreshToken: authSession.refreshToken || null, expiresAt: authSession.expiresAt || 0,
@@ -2492,6 +2638,18 @@
         document.getElementById('myIdDisplay').textContent = id;
         renderMyCardAvatar(); hideAuthModal(); setNetStatus('online', 'Online');
         renderAll(); startLoops(); await pollOnce(); await refreshPresence(true);
+updateNotifUi();
+        registerFcmForCurrentUser(false).catch(function () {});
+        try {
+          var openKey = new URLSearchParams(window.location.search).get('openChat');
+          if (openKey) {
+            if ((openKey.indexOf('dm:') === 0 && state.friends[openKey.slice(3)]) ||
+                (openKey.indexOf('group:') === 0 && state.groups[openKey.slice(6)])) {
+              openChat(openKey);
+            }
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+        } catch (e) {}
       }
       function validateNewPin(pin) {
         if (!pin || pin.length < 6) return 'Please enter a PIN/password of at least 6 characters.';
@@ -2514,7 +2672,17 @@
           var createdCrypto = await createAndWrapCryptoKeys(pin);
           state.e2eeBundle = createdCrypto.bundle;
           if (isFirebaseAuthConfigured()) {
-            var authRes = await fbAuthCall('accounts:signUp', { email: candidateId + '@sixchat.local', password: pin, returnSecureToken: true });
+            var authRes = null;
+            for (var sTry = 0; sTry < 6; sTry++) {
+              try {
+                authRes = await fbAuthCall('accounts:signUp', { email: candidateId + '@sixchat.local', password: pin, returnSecureToken: true });
+                break;
+              } catch (signUpErr) {
+                if (String(signUpErr && signUpErr.message || '').indexOf('EMAIL_EXISTS') !== -1 && sTry < 5) {
+                  candidateId = generateSixDigits(); document.getElementById('newIdPreview').textContent = candidateId;
+                } else throw signUpErr;
+              }
+            }
             authSession = { uid: authRes.localId, idToken: authRes.idToken, refreshToken: authRes.refreshToken, expiresAt: Date.now() + ((parseInt(authRes.expiresIn, 10) || 3600) * 1000) };
             await fbRequest('/claims/' + candidateId + '.json', 'PUT', { uid: authSession.uid, createdAt: Date.now() });
             await fbRequest('/users/' + candidateId + '.json', 'PUT', {
@@ -2620,8 +2788,14 @@
       }
       function logoutSession() {
         closeDevConsole(); stopStreams();
+if (state.myId && currentFcmToken && authSession.idToken) {
+          var tk = sha256(currentFcmToken).slice(0, 24);
+          fetch(DB_URL + '/fcmTokens/' + state.myId + '/' + tk + '.json?auth=' + encodeURIComponent(authSession.idToken), { method: 'DELETE' }).catch(function () {});
+          currentFcmToken = null;
+        }
         if (callState.status !== 'idle') endActiveCall(true, 'Call ended (signed out)');
         clearInterval(pollTimer); clearInterval(heartbeatTimer); clearInterval(versionTimer); clearInterval(muteUiTimer); muteUiTimer = null;
+if (state.myId) safeDel(SESSION_KEY + '_' + state.myId);
         safeDel(AUTH_KEY); sessDel(SESSION_KEY);
         authSession = { uid: null, idToken: null, refreshToken: null, expiresAt: 0 };
         myCryptoKeys = null; sharedAesCache = {}; pendingMigration = null;
@@ -2849,7 +3023,7 @@
               return { changed: true, ackTo: null };
             }
             callState.status = 'ringing-in'; callState.callId = cData.callId; callState.peerId = senderId;
-            callState.withVideo = !!cData.withVideo; callState.pendingOffer = cData.sdp; callState.iceQueue = []; callState.minimized = false;
+            var iceKey = senderId + ':' + cData.callId; callState.withVideo = !!cData.withVideo; callState.pendingOffer = cData.sdp; callState.iceQueue = callState.earlyIce[iceKey] || []; delete callState.earlyIce[iceKey]; callState.minimized = false;
             playRingTone(true); callState.ringTimerId = setInterval(function () { if (callState.status === 'ringing-in') playRingTone(true); }, 2500);
             updateCallUi(); showToast('Incoming ' + (callState.withVideo ? 'video' : 'voice') + ' call from ' + getDisplayName(senderId));
           } else if (pkt.type === 'call_answer') {
@@ -2860,7 +3034,11 @@
               updateCallUi();
             }
           } else if (pkt.type === 'call_ice') {
-            if (callState.peerId === senderId && callState.callId === cData.callId && cData.candidate) {
+            if (callState.status === 'idle' && cData.candidate) {
+              var eKey = senderId + ':' + cData.callId;
+              if (!callState.earlyIce[eKey]) callState.earlyIce[eKey] = [];
+              callState.earlyIce[eKey].push(cData.candidate);
+            } else if (callState.peerId === senderId && callState.callId === cData.callId && cData.candidate) {
               if (callState.pc && callState.pc.remoteDescription) await callState.pc.addIceCandidate(new RTCIceCandidate(cData.candidate)).catch(function () {});
               else callState.iceQueue.push(cData.candidate);
             }
@@ -3090,18 +3268,20 @@
             var dmPkt;
             if (enc) dmPkt = { type: 'dm', id: msgId, enc: enc, ts: ts };
             else { dmPkt = { type: 'dm', id: msgId, text: text, ts: ts }; if (imgData) dmPkt.image = imgData; if (vidData) dmPkt.video = vidData; if (replyPayload) dmPkt.replyTo = replyPayload; }
-            await sendPacket(peerId, dmPkt);
+await sendPacket(peerId, dmPkt);
+            triggerRemotePush(peerId, 'dm');
           } else if (activeChatKey.indexOf('group:') === 0) {
             var gid = activeChatKey.slice(6), g = state.groups[gid];
             if (g) {
               await Promise.all(g.members.filter(function (m) { return m !== state.myId; }).map(function (mId) {
                 var gp = { type: 'group_msg', id: msgId, groupId: gid, text: text, ts: ts };
                 if (imgData) gp.image = imgData; if (vidData) gp.video = vidData; if (replyPayload) gp.replyTo = replyPayload;
-                return sendPacket(mId, gp);
+                return sendPacket(mId, gp).then(function () {
+                  triggerRemotePush(mId, 'group_msg', { groupId: gid, groupName: g.name });
+                });
               }));
             }
-          }
-          msgObj.status = 'sent';
+          }          msgObj.status = 'sent';
         } catch (e) { msgObj.status = 'failed'; showToast('Message failed to send'); }
         scheduleCloudBackup(); renderAll();
       }
@@ -3238,6 +3418,7 @@
       }
       function openSettingsModal() {
         applyPlatformMode();
+updateNotifUi();
         document.getElementById('settingsVersionDisplay').textContent = 'v' + APP_VERSION;
         document.getElementById('oldPinInput').value = ''; document.getElementById('newPinInput').value = '';
         document.getElementById('changePinErr').classList.remove('show'); renderSettingsPfpPreview();
@@ -3615,6 +3796,9 @@
         document.getElementById('logoutBtn').onclick = logoutSession;
 
         updateSoundIcon();
+document.getElementById('notifToggleBtn').onclick = function () { registerFcmForCurrentUser(true); };
+        document.getElementById('settingsNotifBtn').onclick = function () { registerFcmForCurrentUser(true); };
+        updateNotifUi();
         document.getElementById('soundToggleBtn').onclick = function () {
           soundEnabled = !soundEnabled; safeSet(SOUND_KEY, soundEnabled ? '1' : '0'); updateSoundIcon();
           if (soundEnabled) playChime(); showToast(soundEnabled ? 'Sounds enabled' : 'Sounds muted');
@@ -3780,7 +3964,10 @@
                 setNetStatus('connecting', 'Signing in...');
                 authSession = { uid: auth.uid || null, idToken: (sessObj && sessObj.id === auth.id) ? sessObj.idToken : null, refreshToken: auth.refreshToken, expiresAt: (sessObj && sessObj.id === auth.id) ? (sessObj.expiresAt || 0) : 0 };
                 await refreshIdTokenIfNeeded(false);
-                var restoredKeys = (sessObj && sessObj.id === auth.id && sessObj.rawJwks) ? await importRawJwks(sessObj.rawJwks) : null;
+var savedJwks = null;
+                try { var savedJwksRaw = safeGet(SESSION_KEY + '_' + auth.id); if (savedJwksRaw) savedJwks = JSON.parse(savedJwksRaw); } catch (e) {}
+                var keySource = (sessObj && sessObj.id === auth.id && sessObj.rawJwks) ? sessObj.rawJwks : savedJwks;
+                var restoredKeys = keySource ? await importRawJwks(keySource) : null;
                 var merged = await fetchSmartProfile(auth.id);
                 var userObj = await fbRequest('/users/' + auth.id + '.json', 'GET').catch(function () { return null; });
                 if (!merged.myPfp && userObj && isValidPfp(userObj.pfp)) merged.myPfp = userObj.pfp;
