@@ -1,4 +1,4 @@
-[index.html](https://github.com/user-attachments/files/36905402/index.html)
+[index.html](https://github.com/user-attachments/files/36905535/index.html)
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -913,7 +913,7 @@
         <div class="id-preview-row">
           <div>
             <div class="device-id-label">App Version</div>
-            <div style="font-weight:700; font-size:15px;" id="settingsVersionDisplay">v2.8.0</div>
+            <div style="font-weight:700; font-size:15px;" id="settingsVersionDisplay">v2.9.0</div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn-secondary btn-sm" id="openTutorialFromSettingsBtn" type="button">Viewer Guide</button>
@@ -1056,7 +1056,7 @@
       var jsOverlay = document.getElementById('jsBlockedOverlay');
       if (jsOverlay) jsOverlay.remove();
 
-      var APP_VERSION = '2.8.0';
+      var APP_VERSION = '2.9.0';
       var DEV_PROFILE_ID = '990036';
       var DB_URL = 'https://sixchat-46a6a-default-rtdb.firebaseio.com';
       var FIREBASE_API_KEY = 'AIzaSyA4bt2YWemQ0yduPMa_Tin-ybDOSSd94sE';
